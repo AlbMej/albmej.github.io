@@ -1,0 +1,63 @@
+# Writing for /safety
+
+## Add a post by hand
+
+Create `src/content/safety/<slug>.mdx` and include the required metadata:
+
+```mdx
+---
+title: A clear title
+date: 2026-12-01
+kicker: Research note
+summary: A one-sentence listing summary.
+tags: [evaluations, notes]
+draft: true
+---
+
+Post text in Markdown.
+```
+
+Allowed kickers are `Experiment`, `Research note`, `Essay`, and `Reading`. Add an optional `lede` or `readingTime`; otherwise reading time is estimated at 220 words per minute. Drafts appear in `npm run dev` and are omitted from production pages and RSS.
+
+## Add a figure
+
+Put the image at `public/safety/<slug>/<filename>.png` (also supports JPG, SVG, and WebP), then import and use the component in MDX:
+
+```mdx
+import Figure from '../../components/Figure.astro';
+
+<Figure src="figure.png" alt="Describe the figure" caption="Figure caption." />
+```
+
+A `src` without a leading `/` or `http` is relative to `/safety/<slug>/`. Standard Markdown images also work and are styled consistently.
+
+## Embed an HTML artifact
+
+Place it beside the figures in `public/safety/<slug>/`, then import:
+
+```mdx
+import HtmlEmbed from '../../components/HtmlEmbed.astro';
+
+<HtmlEmbed src="trace-viewer.html" title="Trace viewer" caption="Optional caption." height={400} />
+```
+
+The iframe is sandboxed with `allow-scripts` only, never `allow-same-origin`.
+
+## Add a notebook
+
+Put `notebooks/<slug>.ipynb` in the repository. To set its post metadata, make the first Markdown cell contain a YAML block fenced by `---`, with the same fields required for a hand-written post. Include Markdown content after the closing fence. Without that block, conversion uses the first H1 as the title and creates a draft with a summary TODO.
+
+Install Python, `nbconvert`, and `ipykernel` if needed. `npm run dev` and `npm run build` convert notebooks without executing them. Generated `src/content/safety/*.md` and `public/safety/*/notebook-output-*` files are ignored by Git and regenerated from notebooks; edit the notebook, not the converted files. Hand-written posts should use `.mdx`.
+
+## Drafts and local checks
+
+Set `draft: true` to keep a post visible in development while excluding it from production and RSS. Remove or set `draft: false` when ready to publish.
+
+```sh
+npm ci
+npm run dev
+npm run build
+npm run preview
+```
+
+Before merging, check the homepage and `/safety/`, open each post, test light/dark mode and a narrow viewport, inspect embeds and image paths, verify drafts are absent from the production listing and RSS, and confirm `/Alberto_Mejia_Resume.pdf` still opens.

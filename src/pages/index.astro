@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+const interests = ['Safety & Alignment', 'Bias/Fairness', 'Entrepreneurship & Invention', 'Arts, Entertainment, Creativity', 'Research Science', 'Human Health', 'Education'];
+---
+<Layout title="About" description="About Alberto Mejia, graduate of Georgia Tech working in engineering and technology.">
+  <main class="wrap simple-page">
+    <header class="intro">
+      <p class="kicker">About</p>
+      <h1>Alberto Mejia</h1>
+      <p class="page-intro">Graduate @ Georgia Institute of Technology</p>
+      <p class="page-intro">Changing the world, one person at a time</p>
+      <p><a href="https://github.com/AlbMej" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/albmej/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="/Alberto_Mejia_Resume.pdf">View resume</a></p>
+    </header>
+    <section aria-label="Profile details">
+      <div class="profile-detail"><span class="detail-label">Location</span><div class="detail-value">New York, New York, United States</div></div>
+      <div class="profile-detail"><span class="detail-label">Domain</span><div class="detail-value">Engineering &amp; Technology · Computer Science</div></div>
+      <div class="profile-detail"><span class="detail-label">Highest Level Of Study</span><div class="detail-value">Masters degree</div></div>
+      <div class="profile-detail"><span class="detail-label">AI Interests</span><div class="tag-list">{interests.map((interest) => <span class="tag">{interest}</span>)}</div></div>
+      <div class="profile-detail"><span class="detail-label">What Humanity-Scale Problem Would You Like To Solve With AI?</span><div class="detail-value"><p>I'm drawn to AI's struggle in complex domains like Healthcare. Despite AI's biological basis, solving health problems is incredibly hard. My goal is advancing AI to empower others to tackle currently intractable problems. I believe AGI is the path towards that.</p></div></div>
+      <div class="profile-detail"><span class="detail-label">My Favorite Artist/Creative</span><div class="detail-value">Grupo Frontera</div></div>
+    </section>
+  </main>
+</Layout>

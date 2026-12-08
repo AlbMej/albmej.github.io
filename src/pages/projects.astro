@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Projects">
+  <main class="wrap simple-page">
+    <p class="kicker">Projects</p>
+    <h1>Projects</h1>
+    <section class="projects-timeline" aria-label="Projects">
+      <article class="project-item">
+        <div class="entry-heading"><div><h3>Private Projects Documentation</h3><p class="entry-subtitle">Technical Documentation &amp; Research</p></div><p class="entry-date">Protected Access</p></div>
+        <p class="tech-stack">Jupyter Notebooks, Python files, PDF Reports</p>
+        <ul><li>Projects done as part of my Master's degree at Georgia Tech.</li><li>Includes notebooks, source code, &amp; comprehensive project reports.</li><li>Note to Recruiters &amp; Hiring Managers: I'd be happy to grant you access to my projects. Contact me so I can whitelist your email.</li></ul>
+        <p><a href="https://projects.albertomejia.com" target="_blank" rel="noopener noreferrer">View Projects ↗</a></p>
+      </article>
+      <article class="project-item">
+        <div class="entry-heading"><div><h3>Agentic RAG (Retrieval Augmented Generation)</h3><p class="entry-subtitle">AI Engineering</p></div><p class="entry-date">08/2025 - Present</p></div>
+        <p class="tech-stack">Pydantic, FastAPI, Qdrant, Temporal.io, Azure</p>
+        <p>Implementing a durable Event Driven RAG application. This application takes in a resume pdf, parses it, and stores it into a Vector Database. It then uses an LLM (Google Gemini 1.5 flash) to answer questions on the indexed resume.</p>
+      </article>
+      <article class="project-item">
+        <div class="entry-heading"><div><h3>Fine-Tuning GPT-OSS-20B for Spanish Reasoning</h3><p class="entry-subtitle">Large Language Model Fine-tuning</p></div><p class="entry-date">08/2025 - Present</p></div>
+        <p class="tech-stack">Google Colab, vLLM, Hugging Face libs</p>
+        <p>Fine tuning GPT-OSS-20B using a multilingual thinking dataset. Evaluated end-to-end on the MMLU dataset using OpenAI's simple-eval framework.</p>
+      </article>
+      <article class="project-item">
+        <div class="entry-heading"><div><h3>AI Stock Trader</h3><p class="entry-subtitle">Machine Learning for Trading</p></div><p class="entry-date">11/2021 - 12/2021</p></div>
+        <p class="tech-stack">Python (NumPy, Pandas, Matplotlib)</p>
+        <p>Experimented with a strategy learner to create trading rules using technical indicators, classification, &amp; time-series data.</p>
+      </article>
+    </section>
+  </main>
+</Layout>

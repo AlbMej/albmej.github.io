@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import { postSlug, readingTime } from '../../lib/safety';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('safety');
+  return posts
+    .filter((post) => import.meta.env.DEV || !post.data.draft)
+    .map((entry) => ({ params: { slug: postSlug(entry) }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<PostLayout
+  title={entry.data.title}
+  kicker={entry.data.kicker}
+  date={entry.data.date}
+  readingTime={readingTime(entry)}
+  tags={entry.data.tags}
+  summary={entry.data.summary}
+  lede={entry.data.lede}
+>
+  <Content />
+</PostLayout>

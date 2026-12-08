@@ -1,0 +1,17 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+const { src, alt, caption } = Astro.props;
+const route = Astro.url.pathname.replace(/\/+$/, '');
+const resolvedSrc = /^(?:\/|https?:\/\/)/i.test(src)
+  ? src
+  : `${route}/${src.replace(/^\.\//, '')}`;
+---
+<figure class="figure">
+  <img src={resolvedSrc} alt={alt} loading="lazy" />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

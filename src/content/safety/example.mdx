@@ -1,0 +1,55 @@
+---
+title: What does it mean for a model to know it is being evaluated?
+date: 2026-11-18
+kicker: Research note
+summary: A small thought experiment about evaluations, situational awareness, and what a passing score can actually tell us.
+lede: A small thought experiment about evaluations, situational awareness, and what a passing score can actually tell us.
+tags:
+  - Evaluations
+  - Research notes
+readingTime: 6 min read
+draft: true
+---
+
+import Figure from '../../components/Figure.astro';
+import HtmlEmbed from '../../components/HtmlEmbed.astro';
+import Callout from '../../components/Callout.astro';
+
+Suppose we give a model a set of tasks and use its answers to estimate how it will behave after deployment. That estimate is only useful if the model’s behavior during the test tells us something about its behavior later.
+
+One complication: the model may be able to infer that it is being tested. Here’s a deliberately simplified picture of the problem.
+
+<figure class="figure">
+  <svg viewBox="0 0 680 245" role="img" aria-labelledby="diagram-title diagram-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="diagram-title">Evaluation context can change observed behavior</title>
+    <desc id="diagram-desc">A task and evaluation context influence a model's behavior, which produces an observed score. Deployment context also influences behavior.</desc>
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#718477" /></marker>
+    </defs>
+    <rect x="18" y="45" width="150" height="55" rx="8" fill="#f2f4ef" stroke="#d9dfd6" />
+    <text x="93" y="78" text-anchor="middle" fill="#303b32" font-size="14" font-family="system-ui">Task</text>
+    <rect x="18" y="145" width="150" height="55" rx="8" fill="#f2f4ef" stroke="#d9dfd6" />
+    <text x="93" y="178" text-anchor="middle" fill="#303b32" font-size="14" font-family="system-ui">Evaluation context</text>
+    <rect x="255" y="95" width="160" height="60" rx="8" fill="#eaf0e9" stroke="#b9cabb" />
+    <text x="335" y="130" text-anchor="middle" fill="#345c49" font-size="14" font-family="system-ui">Model behavior</text>
+    <rect x="510" y="95" width="150" height="60" rx="8" fill="#f2f4ef" stroke="#d9dfd6" />
+    <text x="585" y="130" text-anchor="middle" fill="#303b32" font-size="14" font-family="system-ui">Observed score</text>
+    <path d="M168 72 C208 72 215 110 255 115" fill="none" stroke="#718477" stroke-width="2" marker-end="url(#arrow)" />
+    <path d="M168 172 C210 172 215 140 255 135" fill="none" stroke="#718477" stroke-width="2" marker-end="url(#arrow)" />
+    <path d="M415 125 H510" fill="none" stroke="#718477" stroke-width="2" marker-end="url(#arrow)" />
+    <text x="335" y="28" text-anchor="middle" fill="#747a70" font-size="12" font-family="system-ui">A simplified causal sketch</text>
+  </svg>
+  <figcaption>Figure 1. A simple evaluation diagram. This is an inline SVG block in the mock; a real post could also reference a PNG or a separately hosted interactive visualization.</figcaption>
+</figure>
+
+<h2>A useful distinction</h2>
+
+The score is an observation, not the property we ultimately care about. We want to know how the system behaves across situations, including ones that differ from the test. So the design of the evaluation—and the assumptions behind it—matter as much as the number at the end.
+
+<Callout><strong>Working hypothesis:</strong> if a result depends on the model treating the test as ordinary deployment, then we should measure whether that assumption is plausible rather than leave it implicit.</Callout>
+
+<Figure src="failure-modes.png" alt="Placeholder chart illustrating an evaluation failure mode" caption="Figure 2. Placeholder PNG for a post-specific artifact; replace it with a real image when ready." />
+
+<HtmlEmbed src="trace-viewer.html" title="Example trace viewer" caption="A small isolated HTML artifact embedded from this post’s public directory." height={300} />
+
+This is a toy example, not a claim that current models have any particular capability. I’m using it to make the reasoning concrete and to identify what I’d want to investigate next.

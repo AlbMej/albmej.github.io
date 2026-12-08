@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { postSlug, readingTime } from '../../lib/safety';
+
+const allPosts = await getCollection('safety');
+const posts = allPosts
+  .filter((post) => import.meta.env.DEV || !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: '2-digit',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+<Layout title="AI safety" description="Notes, projects, and open questions on AI safety by Alberto Mejia.">
+  <main class="wrap home-wrap">
+    <section class="intro">
+      <p class="kicker">Notes, projects &amp; open questions</p>
+      <h1>Thinking carefully about AI safety.</h1>
+      <p class="intro-copy">I’m learning about the problems that could make advanced AI go badly, and trying to turn that learning into useful experiments and clear writing.</p>
+    </section>
+    <section class="content" aria-labelledby="recent-heading">
+      <div class="section-heading">
+        <h2 id="recent-heading">Recent writing</h2>
+        <span class="sort">Newest first&nbsp; ↓</span>
+      </div>
+      {posts.length > 0 ? (
+        <div class="post-list">
+          {posts.map((post) => (
+            <article class="post">
+              <time class="date" datetime={post.data.date.toISOString()}>{dateFormatter.format(post.data.date)}</time>
+              <div>
+                <p class="kicker">{post.data.kicker}</p>
+                <h3><a href={`/safety/${postSlug(post)}/`}>{post.data.title}</a></h3>
+                <p class="post-summary">{post.data.summary}</p>
+                <p class="post-meta">
+                  {post.data.tags.length > 0 && <span>{post.data.tags.join(' · ')}</span>}
+                  {post.data.tags.length > 0 && <span aria-hidden="true">·</span>}
+                  <span>{readingTime(post)}</span>
+                  {post.data.draft && <span class="tag">Draft</span>}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No posts yet.</p>
+      )}
+    </section>
+  </main>
+</Layout>

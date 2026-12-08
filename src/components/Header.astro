@@ -1,0 +1,29 @@
+---
+const path = Astro.url.pathname;
+const links = [
+  { label: 'Home', href: '/', secondary: false },
+  { label: 'Experience', href: '/experience/', secondary: true },
+  { label: 'Education', href: '/education/', secondary: true },
+  { label: 'Projects', href: '/projects/', secondary: true },
+  { label: 'Contact', href: '/contact/', secondary: false },
+  { label: 'Safety', href: '/safety/', secondary: false },
+];
+---
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">Alberto Mejia</a>
+    <nav class="topnav" aria-label="Main navigation">
+      {links.map(({ label, href, secondary }) => (
+        <a
+          href={href}
+          class:list={[secondary && 'nav-secondary', (path === href || (href !== '/' && path.startsWith(href))) && 'current']}
+          aria-current={path === href || (href !== '/' && path.startsWith(href)) ? 'page' : undefined}
+        >
+          {label}
+        </a>
+      ))}
+      <a class="cv-link" href="/Alberto_Mejia_Resume.pdf">CV</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">Dark</button>
+    </nav>
+  </div>
+</header>

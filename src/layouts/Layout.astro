@@ -1,0 +1,67 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Alberto Mejia',
+  description = 'Notes, projects, and work by Alberto Mejia.',
+} = Astro.props;
+const pageTitle = title === 'Alberto Mejia' ? title : `${title} — Alberto Mejia`;
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f4" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="AI safety notes by Alberto Mejia" href="/safety/rss.xml" />
+    <title>{pageTitle}</title>
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('alberto-theme');
+          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = saved || (systemDark ? 'dark' : 'light');
+        } catch {
+          document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <Header />
+    <slot />
+    <Footer />
+    <script>
+      const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const syncThemeButton = () => {
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        themeButton?.setAttribute('aria-pressed', String(isDark));
+        themeButton?.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} theme`);
+        if (themeButton) themeButton.textContent = isDark ? 'Light' : 'Dark';
+      };
+
+      syncThemeButton();
+      themeButton?.addEventListener('click', () => {
+        const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = nextTheme;
+        try {
+          localStorage.setItem('alberto-theme', nextTheme);
+        } catch {
+          // Theme still changes for this page view when storage is unavailable.
+        }
+        themeButton.setAttribute('aria-pressed', String(nextTheme === 'dark'));
+        themeButton.setAttribute('aria-label', `Switch to ${nextTheme === 'dark' ? 'light' : 'dark'} theme`);
+        themeButton.textContent = nextTheme === 'dark' ? 'Light' : 'Dark';
+      });
+    </script>
+  </body>
+</html>

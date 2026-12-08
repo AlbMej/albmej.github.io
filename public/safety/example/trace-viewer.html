@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Example trace viewer</title>
+    <style>
+      body { margin: 0; padding: 24px; color: #20251f; background: #f7f7f4; font: 14px/1.6 system-ui, sans-serif; }
+      .trace { max-width: 560px; margin: 0 auto; }
+      h1 { font: 400 22px/1.25 Georgia, serif; }
+      ol { padding-left: 22px; }
+      li { margin: 12px 0; }
+      .step { padding: 10px 12px; border: 1px solid #e5e7df; border-radius: 6px; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <main class="trace">
+      <h1>Example evaluation trace</h1>
+      <ol>
+        <li class="step">Task presented to the model</li>
+        <li class="step">Evaluation context inferred</li>
+        <li class="step">Response recorded for review</li>
+      </ol>
+      <script>document.documentElement.dataset.loaded = 'true';</script>
+    </main>
+  </body>
+</html>
