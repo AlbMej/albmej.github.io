@@ -47,7 +47,15 @@ The iframe is sandboxed with `allow-scripts` only, never `allow-same-origin`.
 
 Put `notebooks/<slug>.ipynb` in the repository. To set its post metadata, make the first Markdown cell contain a YAML block fenced by `---`, with the same fields required for a hand-written post. Include Markdown content after the closing fence. Without that block, conversion uses the first H1 as the title and creates a draft with a summary TODO.
 
-Install Python, `nbconvert`, and `ipykernel` if needed. `npm run dev` and `npm run build` convert notebooks without executing them. Generated `src/content/safety/*.md` and `public/safety/*/notebook-output-*` files are ignored by Git and regenerated from notebooks; edit the notebook, not the converted files. Hand-written posts should use `.mdx`.
+Install Python, `nbconvert`, and `ipykernel` if needed. With `uv`, create an environment and install the converter dependencies:
+
+```sh
+uv venv .venv
+uv pip install --python .venv/bin/python nbconvert ipykernel
+. .venv/bin/activate
+```
+
+On Windows PowerShell, use `.venv\\Scripts\\python.exe` for the `--python` path and activate with `.venv\\Scripts\\Activate.ps1`. `npm run dev` and `npm run build` convert notebooks without executing them. Generated `src/content/safety/*.md` and `public/safety/*/notebook-output-*` files are ignored by Git and regenerated from notebooks; edit the notebook, not the converted files. Hand-written posts should use `.mdx`.
 
 ## Drafts and local checks
 

@@ -5,7 +5,7 @@ This repository builds a static Astro site for [www.albertomejia.com](https://ww
 ## Requirements
 
 - Node.js 22.23.4 or later (the deployment workflow uses the current Node LTS)
-- Python with `nbconvert` and `ipykernel` only when converting notebooks
+- Python with `nbconvert` and `ipykernel` (needed for local dev/build while the sample notebook is present)
 
 ## Run locally
 

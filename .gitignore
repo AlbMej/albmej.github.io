@@ -158,5 +158,6 @@ dist-ssr
 
 # Astro cache and generated notebook content
 .astro/
+.venv/
 src/content/safety/*.md
 public/safety/*/notebook-output-*

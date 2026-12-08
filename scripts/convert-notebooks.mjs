@@ -11,7 +11,7 @@ const publicSafetyDir = path.join(root, 'public', 'safety');
 
 function pythonCandidates() {
   return process.platform === 'win32'
-    ? [{ command: 'py', prefix: ['-3'] }, { command: 'python', prefix: [] }]
+    ? [{ command: 'python', prefix: [] }, { command: 'py', prefix: ['-3'] }]
     : [{ command: 'python3', prefix: [] }, { command: 'python', prefix: [] }];
 }
 
