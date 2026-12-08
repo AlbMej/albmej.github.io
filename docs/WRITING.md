@@ -55,7 +55,15 @@ uv pip install --python .venv/bin/python nbconvert ipykernel
 . .venv/bin/activate
 ```
 
-On Windows PowerShell, use `.venv\\Scripts\\python.exe` for the `--python` path and activate with `.venv\\Scripts\\Activate.ps1`. `npm run dev` and `npm run build` convert notebooks without executing them. Generated `src/content/safety/*.md` and `public/safety/*/notebook-output-*` files are ignored by Git and regenerated from notebooks; edit the notebook, not the converted files. Hand-written posts should use `.mdx`.
+On Windows PowerShell, use:
+
+```powershell
+uv venv .venv
+uv pip install --python .venv\Scripts\python.exe nbconvert ipykernel
+.venv\Scripts\Activate.ps1
+```
+
+`npm run dev` and `npm run build` convert notebooks without executing them. Generated `src/content/safety/*.md` and `public/safety/*/notebook-output-*` files are ignored by Git and regenerated from notebooks; edit the notebook, not the converted files. Hand-written posts should use `.mdx`.
 
 ## Drafts and local checks
 
