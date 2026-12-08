@@ -8,5 +8,5 @@ export function readingTime(entry: CollectionEntry<'safety'>): string {
 }
 
 export function postSlug(entry: CollectionEntry<'safety'>): string {
-  return entry.id.replace(/\.(?:md|mdx)$/i, '');
+  return entry.id.replace(/^_generated\//, '').replace(/\.(?:md|mdx)$/i, '');
 }

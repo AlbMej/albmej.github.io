@@ -2,7 +2,7 @@
 
 ## Add a post by hand
 
-Create `src/content/safety/<slug>.mdx` and include the required metadata:
+Create `src/content/safety/<slug>.md` or `src/content/safety/<slug>.mdx` and include the required metadata. Use `.mdx` when the post needs Astro components; both formats are supported:
 
 ```mdx
 ---
@@ -45,7 +45,7 @@ The iframe is sandboxed with `allow-scripts` only, never `allow-same-origin`.
 
 ## Add a notebook
 
-Put `notebooks/<slug>.ipynb` in the repository. To set its post metadata, make the first Markdown cell contain a YAML block fenced by `---`, with the same fields required for a hand-written post. Include Markdown content after the closing fence. Without that block, conversion uses the first H1 as the title and creates a draft with a summary TODO.
+Put `notebooks/<slug>.ipynb` in the repository. To set its post metadata, make the first Markdown cell contain a YAML block fenced by `---`, with the same fields required for a hand-written post. Include Markdown content after the closing fence. Without that block, conversion uses the first H1 as the title and creates a draft with an empty summary.
 
 Install Python, `nbconvert`, and `ipykernel` if needed. With `uv`, create an environment and install the converter dependencies:
 
@@ -63,7 +63,7 @@ uv pip install --python .venv\Scripts\python.exe nbconvert ipykernel
 .venv\Scripts\Activate.ps1
 ```
 
-`npm run dev` and `npm run build` convert notebooks without executing them. Generated `src/content/safety/*.md` and `public/safety/*/notebook-output-*` files are ignored by Git and regenerated from notebooks; edit the notebook, not the converted files. Hand-written posts should use `.mdx`.
+`npm run dev` and `npm run build` convert notebooks without executing them. Generated `src/content/safety/_generated/<slug>.md` and `public/safety/*/notebook-output-*` files are ignored by Git and regenerated from notebooks; edit the notebook, not the converted files. Generated posts are served at `/safety/<slug>/`. Hand-written `.md` and `.mdx` posts belong directly in `src/content/safety/` and are tracked by Git.
 
 ## Drafts and local checks
 

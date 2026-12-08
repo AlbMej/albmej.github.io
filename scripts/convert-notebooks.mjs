@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const notebookDir = path.join(root, 'notebooks');
-const contentDir = path.join(root, 'src', 'content', 'safety');
+const contentDir = path.join(root, 'src', 'content', 'safety', '_generated');
 const publicSafetyDir = path.join(root, 'public', 'safety');
 
 function pythonCandidates() {
@@ -108,7 +108,7 @@ async function convertNotebook(notebookPath, runner) {
         `title: ${yamlQuote(titleMatch[1].trim())}`,
         'date: 2000-01-01',
         'kicker: Research note',
-        'summary: "TODO(alberto): Add a concise summary."',
+        'summary: ""',
         'tags: []',
         'draft: true',
       ].join('\n');
@@ -142,8 +142,9 @@ async function convertNotebook(notebookPath, runner) {
     });
 
     const markdown = `---\n${suppliedFrontmatter}\n---\n\n<!-- Generated from notebooks/${path.basename(notebookPath)}; edit the notebook instead. -->\n\n${body.trimEnd()}\n`;
+    await fs.mkdir(contentDir, { recursive: true });
     await fs.writeFile(path.join(contentDir, `${slug}.md`), markdown, 'utf8');
-    console.log(`Converted notebooks/${path.basename(notebookPath)} → src/content/safety/${slug}.md`);
+    console.log(`Converted notebooks/${path.basename(notebookPath)} → src/content/safety/_generated/${slug}.md`);
   } finally {
     await fs.rm(tempDir, { recursive: true, force: true });
   }

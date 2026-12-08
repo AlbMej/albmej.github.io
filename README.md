@@ -14,7 +14,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Astro. See [`docs/WRITING.md`](docs/WRITING.md) for adding posts, figures, HTML artifacts, and notebook drafts.
+Open the local URL printed by Astro. When notebooks are present, `npm run dev` and `npm run build` also require Python with `nbconvert` and `ipykernel`; see [`docs/WRITING.md`](docs/WRITING.md) for setup and for adding hand-written `.md`/`.mdx` posts, figures, HTML artifacts, and notebook drafts. Notebook posts are generated under `src/content/safety/_generated/` but served at `/safety/<slug>/`.
 
 ## Build and preview
 
