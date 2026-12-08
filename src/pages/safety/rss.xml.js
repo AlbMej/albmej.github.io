@@ -9,7 +9,7 @@ export async function GET(context) {
 
   return rss({
     title: 'AI safety notes by Alberto Mejia',
-    description: 'Notes, projects, and open questions on AI safety.',
+    description: 'Experiments, notes, & open questions.',
     site: context.site,
     items: posts.map((post) => ({
       title: post.data.title,

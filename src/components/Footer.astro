@@ -1,6 +1,9 @@
+---
+const isSafetyPage = Astro.url.pathname.startsWith("/safety/");
+---
 <footer class="site-footer">
   <div class="footer-inner">
-    <span>A personal learning log · <a href="/">albertomejia.com</a></span>
+    <span>{isSafetyPage && "A personal learning log · "}<a href="/">albertomejia.com</a></span>
     <nav aria-label="Footer links">
       <a href="/safety/rss.xml">RSS</a>
       <a href="/contact/">Contact</a>
