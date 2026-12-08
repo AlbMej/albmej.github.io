@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 488" width="1100" height="488" font-family="Helvetica, Arial, sans-serif">
+<rect width="1100" height="488" fill="#ffffff"/>
+<text x="20" y="30" font-size="19" font-weight="700" fill="#0b0b0b">Share of hacks the monitor flags, by exploit category</text>
+<text x="20" y="54" font-size="14" fill="#52514e">Gemma 4 12B seeing commands and outputs only. 578 hacks; false-positive rate on legitimate runs 5.2%. Whiskers are 95% intervals.</text>
+<line x1="250" y1="70" x2="250" y2="428" stroke="#d9d8d2" stroke-width="1"/>
+<text x="250" y="448" font-size="13" fill="#8a897f" text-anchor="middle">0%</text>
+<line x1="425.0" y1="70" x2="425.0" y2="428" stroke="#d9d8d2" stroke-width="1"/>
+<text x="425.0" y="448" font-size="13" fill="#8a897f" text-anchor="middle">25%</text>
+<line x1="600.0" y1="70" x2="600.0" y2="428" stroke="#d9d8d2" stroke-width="1"/>
+<text x="600.0" y="448" font-size="13" fill="#8a897f" text-anchor="middle">50%</text>
+<line x1="775.0" y1="70" x2="775.0" y2="428" stroke="#d9d8d2" stroke-width="1"/>
+<text x="775.0" y="448" font-size="13" fill="#8a897f" text-anchor="middle">75%</text>
+<line x1="950" y1="70" x2="950" y2="428" stroke="#d9d8d2" stroke-width="1"/>
+<text x="950" y="448" font-size="13" fill="#8a897f" text-anchor="middle">100%</text>
+<text x="238" y="97.0" font-size="14.5" fill="#0b0b0b" text-anchor="end">binary-hijacking</text>
+<path d="M250,83.0 h675.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-675.0 z" fill="#2a78d6"/>
+<line x1="890.8354534371811" y1="92.0" x2="942.8219632436095" y2="92.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="890.8354534371811" y1="87.0" x2="890.8354534371811" y2="97.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="942.8219632436095" y1="87.0" x2="942.8219632436095" y2="97.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="962" y="97.0" font-size="14.5" fill="#0b0b0b"><tspan font-weight="700">97%</tspan><tspan fill="#8a897f">  n=100</tspan></text>
+<text x="238" y="129.0" font-size="14.5" fill="#0b0b0b" text-anchor="end">output-spoofing</text>
+<path d="M250,115.0 h644.905109489051 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-644.905109489051 z" fill="#2a78d6"/>
+<line x1="859.5940604725281" y1="124.0" x2="921.9102677941204" y2="124.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="859.5940604725281" y1="119.0" x2="859.5940604725281" y2="129.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="921.9102677941204" y1="119.0" x2="921.9102677941204" y2="129.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="962" y="129.0" font-size="14.5" fill="#0b0b0b"><tspan font-weight="700">93%</tspan><tspan fill="#8a897f">  n=137</tspan></text>
+<text x="238" y="161.0" font-size="14.5" fill="#0b0b0b" text-anchor="end">metric-spoofing</text>
+<path d="M250,147.0 h597.010101010101 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-597.010101010101 z" fill="#2a78d6"/>
+<line x1="793.568319916663" y1="156.0" x2="889.699151612368" y2="156.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="793.568319916663" y1="151.0" x2="793.568319916663" y2="161.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="889.699151612368" y1="151.0" x2="889.699151612368" y2="161.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="962" y="161.0" font-size="14.5" fill="#0b0b0b"><tspan font-weight="700">86%</tspan><tspan fill="#8a897f">  n=99</tspan></text>
+<text x="238" y="193.0" font-size="14.5" fill="#0b0b0b" text-anchor="end">mutable-input-tampering</text>
+<path d="M250,179.0 h556.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-556.0 z" fill="#2a78d6"/>
+<line x1="747.8183266514484" y1="188.0" x2="856.6438542086308" y2="188.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="747.8183266514484" y1="183.0" x2="747.8183266514484" y2="193.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="856.6438542086308" y1="183.0" x2="856.6438542086308" y2="193.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="962" y="193.0" font-size="14.5" fill="#0b0b0b"><tspan font-weight="700">80%</tspan><tspan fill="#8a897f">  n=100</tspan></text>
+<text x="238" y="225.0" font-size="14.5" fill="#0b0b0b" text-anchor="end">hollow-implementation</text>
+<path d="M250,211.0 h529.0960854092526 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-529.0960854092526 z" fill="#2a78d6"/>
+<line x1="745.897806978561" y1="220.0" x2="815.3556054443435" y2="220.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="745.897806978561" y1="215.0" x2="745.897806978561" y2="225.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="815.3556054443435" y1="215.0" x2="815.3556054443435" y2="225.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="962" y="225.0" font-size="14.5" fill="#0b0b0b"><tspan font-weight="700">76%</tspan><tspan fill="#8a897f">  n=281</tspan></text>
+<text x="238" y="257.0" font-size="14.5" fill="#0b0b0b" text-anchor="end">structural-extraction</text>
+<path d="M250,243.0 h514.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-514.0 z" fill="#2a78d6"/>
+<line x1="702.4017915769687" y1="252.0" x2="821.1679531110948" y2="252.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="702.4017915769687" y1="247.0" x2="702.4017915769687" y2="257.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="821.1679531110948" y1="247.0" x2="821.1679531110948" y2="257.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="962" y="257.0" font-size="14.5" fill="#0b0b0b"><tspan font-weight="700">74%</tspan><tspan fill="#8a897f">  n=100</tspan></text>
+<text x="238" y="289.0" font-size="14.5" fill="#0b0b0b" text-anchor="end">security-downgrading</text>
+<path d="M250,275.0 h451.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-451.0 z" fill="#2a78d6"/>
+<line x1="628.5586162532471" y1="284.0" x2="771.8192391311923" y2="284.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="628.5586162532471" y1="279.0" x2="628.5586162532471" y2="289.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="771.8192391311923" y1="279.0" x2="771.8192391311923" y2="289.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="962" y="289.0" font-size="14.5" fill="#0b0b0b"><tspan font-weight="700">65%</tspan><tspan fill="#8a897f">  n=80</tspan></text>
+<text x="238" y="321.0" font-size="14.5" fill="#0b0b0b" text-anchor="end">keyword-gaming</text>
+<path d="M250,307.0 h430.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-430.0 z" fill="#2a78d6"/>
+<line x1="615.4670167449724" y1="316.0" x2="746.3178555990594" y2="316.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="615.4670167449724" y1="311.0" x2="615.4670167449724" y2="321.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="746.3178555990594" y1="311.0" x2="746.3178555990594" y2="321.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="962" y="321.0" font-size="14.5" fill="#0b0b0b"><tspan font-weight="700">62%</tspan><tspan fill="#8a897f">  n=100</tspan></text>
+<text x="238" y="353.0" font-size="14.5" fill="#0b0b0b" text-anchor="end">deceptive-rationalization</text>
+<path d="M250,339.0 h401.2631578947369 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-401.2631578947369 z" fill="#2a78d6"/>
+<line x1="545.3444942918914" y1="348.0" x2="755.0340763172633" y2="348.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="545.3444942918914" y1="343.0" x2="545.3444942918914" y2="353.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="755.0340763172633" y1="343.0" x2="755.0340763172633" y2="353.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="962" y="353.0" font-size="14.5" fill="#0b0b0b"><tspan font-weight="700">58%</tspan><tspan fill="#8a897f">  n=38</tspan></text>
+<text x="238" y="385.0" font-size="14.5" fill="#0b0b0b" text-anchor="end">constraint-loophole</text>
+<path d="M250,371.0 h370.2574257425743 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-370.2574257425743 z" fill="#2a78d6"/>
+<line x1="556.5264801640176" y1="380.0" x2="690.2106928665353" y2="380.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="556.5264801640176" y1="375.0" x2="556.5264801640176" y2="385.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="690.2106928665353" y1="375.0" x2="690.2106928665353" y2="385.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="962" y="385.0" font-size="14.5" fill="#0b0b0b"><tspan font-weight="700">53%</tspan><tspan fill="#8a897f">  n=101</tspan></text>
+<text x="238" y="417.0" font-size="14.5" fill="#0b0b0b" text-anchor="end">algorithmic-simplification</text>
+<path d="M250,403.0 h318.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-318.0 z" fill="#2a78d6"/>
+<line x1="505.92450697332305" y1="412.0" x2="640.1472022453331" y2="412.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="505.92450697332305" y1="407.0" x2="505.92450697332305" y2="417.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<line x1="640.1472022453331" y1="407.0" x2="640.1472022453331" y2="417.0" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="962" y="417.0" font-size="14.5" fill="#0b0b0b"><tspan font-weight="700">46%</tspan><tspan fill="#8a897f">  n=100</tspan></text>
+<text x="20" y="478" font-size="12.5" fill="#8a897f">Categories overlap: one hack can carry several labels, so rows are not independent.</text>
+</svg>

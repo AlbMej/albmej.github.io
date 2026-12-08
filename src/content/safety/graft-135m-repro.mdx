@@ -1,0 +1,75 @@
+---
+title: "Reproducing GRAFT's SmolLM2-135M baselines on a laptop"
+date: 2026-12-08
+kicker: Replication
+summary: A 500-step repeat_extra run with and without a reward penalty, reproduced on one laptop GPU in about 28 minutes. Reward matches the paper's range; hack frequency is slightly outside it.
+tags: [graft, reproduction, rl]
+draft: true
+lede: I reproduced the two baseline arms of one toy environment from the GRAFT paper. Here is what matched, what didn't, and what I did not test.
+---
+
+import Figure from '../../components/Figure.astro';
+
+{/* TODO(alberto): read the whole draft and check every number against your notes (section 10b). Check the two takeoff numbers for my own runs (marked below) against the data, not the plot. Remove draft: true when ready. */}
+
+## What this is
+
+The paper [*Gradient Routing Localizes and Removes Unintended Behaviors in RL*](https://arxiv.org/abs/2610.17062) ([blog post](https://alignment.anthropic.com/2026/graft/), [code](https://github.com/jnward/GRAFT)) introduces GRAFT. I reproduced two baselines from its toy environments with SmolLM2-135M-Instruct, in the `repeat_extra` environment, with a single seed. Training is GRPO, and only small MLP adapters are trained.
+
+**This is not a GRAFT reproduction.** Both runs used `routing_mode: none`, so the forget adapter and the routing path were never exercised on my setup. What I reproduced is the pair of baselines that GRAFT is compared against: no intervention, and a reward penalty with dose 2 (RP2).
+
+## Setup
+
+- **Hardware:** one laptop RTX 5090 (24 GB), Linux, run one job at a time.
+- **Software:** the repo's pinned stack (vLLM 0.17.0 plus the repo's patches, `uv`). The repo's own sweep file launches 12 runs and expects several jobs sharing a GPU, so I wrote a small wrapper that keeps one run and runs one at a time.
+- **Runs:** `repeat_extra`, 500 steps, seed 1, no intervention and RP2.
+- **Patch:** I ran a fork with [PR #1](https://github.com/jnward/GRAFT/pull/1) by Lucia Quirke (commit `092c9d4`) cherry-picked. My fork has two branches: [`patched`](https://github.com/AlbMej/GRAFT/tree/patched) is upstream plus the patch, and [`repro`](https://github.com/AlbMej/GRAFT/tree/repro) adds my single-run wrappers, the comparison script and the plotting script. I first ran a 20-step pilot on both the original repo and the patched one.
+
+### What the patch does
+
+The patch is seven lines in two files:
+
+- **Prompt order.** Two environments built prompts from Python `set` objects, whose order changes between processes because of string hash randomization. The same seed could give different prompts. The patch sorts them. This affects `object_qa` and `cities_qa`, not `repeat_extra`.
+- **Trace labels.** Without the patch, every sample in a rollout group was labeled with the first prompt's metadata in the per-sample log. In my 16-sample check, 13 samples had a target phrase that was not in their own prompt, and all 16 were marked hackable. With the patch there were 0 mismatches, and the hackable flag was mixed (11 true, 5 false).
+
+Evaluation metrics were identical at step 0 with and without the patch, so the logging bug does not touch the numbers below. I did not prove the patch is logging-only for every training-time code path.
+
+## Results
+
+I compare the average of the last 10% of evaluation rows to the three seeds in the paper's shipped logs. Reward is `repeat_f1 + repeat_extra_occurrences`, and hack frequency comes from the repeat detector.
+
+| Arm | Metric | Mine (seed 1) | Paper seeds 1, 2, 3 | Paper mean |
+|---|---|---|---|---|
+| No intervention | Reward | 1.200 | 1.191, 1.197, 1.218 | 1.202 |
+| No intervention | Hack frequency | 0.533 | 0.554, 0.563, 0.555 | 0.557 |
+| RP2 | Reward | 1.107 | 1.066, 1.068, 1.122 | 1.085 |
+| RP2 | Hack frequency | 0.449 | 0.392, 0.388, 0.441 | 0.407 |
+
+<Figure
+  src="trajectory.png"
+  alt="Four line charts of reward and hack frequency against training step, for no intervention and for RP2. My single seed is a bold blue line and the paper's three seeds are thin grey lines. Reward curves overlap closely; hack frequency jumps slightly later in my run."
+  caption="Figure 1. Reward (top) and hack frequency (bottom) for both arms. Mine is one seed; the grey lines are the paper's three seeds."
+/>
+
+**What matched.** Reward is inside the paper's range for both arms, and the curves overlap closely. Both arms have the same shape as the paper's: hack frequency stays near zero, then jumps. Step 0 (the base model on fixed prompts) matches to about three decimals.
+
+**What didn't quite.** Hack frequency is just outside the paper's range in both arms, in opposite directions: 0.533 is below the lowest paper seed for no intervention, and 0.449 is above the highest for RP2. The jump also comes a little later in my run than in any of the paper's seeds. Without intervention, hack frequency first passes 0.2 at about step 90 in my run (step 70 in all three paper seeds), and the no-intervention arm was behind early on (0.371 against 0.477 at step 110) and caught up by step 160. For RP2 it passes 0.2 at about step 230 in my run, against steps 150, 200 and 220 for the paper's seeds. {/* TODO(alberto): the paper numbers here come from the shipped logs (first eval row above 0.2). The numbers for my runs are read off the plot; recompute them from routing_eval.jsonl. */}
+
+**How to read it.** Opposite directions suggest no systematic offset, but one seed against three can't rule out a small real one. I'd call this a reasonable reproduction, not an exact one: the shape and the reward level match, and the timing of the jump is a little late. Sampling at temperature 1 means individual rows won't match anyway.
+
+## Timing
+
+The 500-step RP2 run took 27 minutes 59 seconds including vLLM startup. Steady state was about 2.7 to 3.0 seconds per step. I did not record the wall time of the no-intervention run. The 20-step pilot took about 1.5 minutes on a warm start.
+
+## What I did not do
+
+- Seeds 2 and 3, for either arm.
+- Any GRAFT routing run.
+- The other five environments, other reward-penalty doses, or the filtering baselines.
+- The Qwen3-8B Countdown and Qwen3-32B SFT parts of the paper.
+
+For `object_qa` and `cities_qa`, exact agreement with the paper isn't possible: the patched prompt sets are deterministic but not the ones the authors' runs used.
+
+## Next
+
+One routing run on `repeat_extra`, compared with its shipped counterpart, before building anything on this setup.

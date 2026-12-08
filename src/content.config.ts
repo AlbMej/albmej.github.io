@@ -6,7 +6,7 @@ const safety = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
-    kicker: z.enum(['Experiment', 'Research note', 'Essay', 'Reading']),
+    kicker: z.enum(['Experiment', 'Research note', 'Essay', 'Reading', 'Replication']),
     summary: z.string(),
     tags: z.array(z.string()),
     readingTime: z.string().optional(),

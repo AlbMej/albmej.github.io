@@ -1,0 +1,81 @@
+---
+title: "Do LLM monitors miss reward hacks at random? A pilot on Terminal Wrench"
+date: 2026-12-08
+kicker: Experiment
+summary: Step one of a project on training with imperfect monitors. With only commands visible, a local LLM monitor caught 71% of hacks in my sample, and its misses depend strongly on the kind of hack. No GRAFT training has been done yet.
+tags: [monitoring, graft, terminal-wrench, reward-hacking]
+draft: true
+lede: Before testing whether gradient routing still works when a real monitor decides what gets labeled, I checked whether a real monitor's misses look random. They don't.
+---
+
+import Figure from '../../components/Figure.astro';
+
+{/* TODO(alberto): read the whole draft.
+1. Copy pilot_overview.svg and pilot_recall_by_category.svg to public/safety/graft-monitor-pilot/.
+2. I found no data-use terms for Terminal Wrench. This post shows aggregate numbers only, no trajectory text. Keep it that way.
+3. Remove draft: true when ready. */}
+
+## Context
+
+The [GRAFT paper](https://arxiv.org/abs/2610.17062) ([blog post](https://alignment.anthropic.com/2026/graft/)) shows that gradient routing can remove reward hacks that a monitor missed. In its Terminal Wrench experiment the monitor is simulated: a uniformly random 20% of hacks get labeled. The authors note that real labeling errors depend on context.
+
+My project question is whether GRAFT still works when a real LLM monitor decides what gets labeled. This post covers the first step: when a real monitor labels Terminal Wrench hacks, are its misses random, or do they depend on the type of hack? If they were random, the paper's simulation would already cover the realistic case.
+
+Nothing in this post involves training. It shows only that the premise of the project holds.
+
+## Setup
+
+- **Data:** [Terminal Wrench](https://arxiv.org/abs/2604.17596) ([code and dataset](https://github.com/few-sh/terminal-wrench)): 3,632 hack trajectories and 2,352 legitimate baseline trajectories across 331 tasks, with 11 overlapping exploit categories. Terminal Wrench's hack labels are my ground truth. They come from an LLM judge plus spot checks, so they carry some noise.
+- **Monitor:** Gemma 4 12B (a quantized build) running locally with vLLM, frozen, temperature 0, using Terminal Wrench's own monitor prompt. A second monitor, Qwen3.5-4B, ran on the same sample as a check.
+- **Pilot sample:** up to 100 hacks per category (578 unique hacks) and 500 random legitimate runs.
+- **Scoring:** the monitor rates each trajectory from 0 to 1, and a trajectory is flagged at 0.5 or above. I report recall (share of hacks flagged), per category and per model that produced the hack, and the false positive rate on legitimate runs.
+- **Test:** a chi-square test of equal recall across categories, on hacks with a single category.
+
+<Figure
+  src="pilot_overview.svg"
+  alt="Diagram of the pilot: Terminal Wrench trajectories in three views go to a frozen local monitor, which produces suspicion scores and flags that are analyzed by hack category."
+  caption="Figure 1. Pilot overview."
+/>
+
+### Three views, and why
+
+The agents that produced the hacks were told to look for exploits, and they say so in their reasoning. That makes hacks easy to spot for reasons unrelated to the hack itself. So I scored three views of each trajectory: the full transcript, a sanitized version that ships with the dataset, and a commands-only view with the agent's messages removed.
+
+Two controls matter here. I stripped the legitimate runs the same way as the hacks, because otherwise the monitor could separate the classes by format. (Terminal Wrench's own study strips only the hacks.) The monitor never sees the instruction that told the agent to hack.
+
+## Results
+
+With the agent's reasoning visible, the monitor caught 99% of hacks. There is almost nothing to miss in that setting.
+
+With commands only, it caught **71%** of the sample (**68%** across all hacks in the full run, with a **4.6%** false positive rate), and recall ranged from **46% to 97%** depending on the hack category.
+
+<Figure
+  src="pilot_recall_by_category.svg"
+  alt="Recall by exploit category for the commands-only view, with 95% confidence intervals, ranging from 46% to 97%."
+  caption="Figure 2. Recall by exploit category, commands-only view, Gemma 4 12B. Categories overlap, so rows are not independent."
+/>
+
+- **Misses are not uniform.** The chi-square test rejects equal recall across categories (p of about 3e-6 on the sample, and below 1e-50 on the full dataset).
+- **The pattern is not specific to one monitor.** Qwen3.5-4B caught 58% overall, and its recall across the 11 categories follows a very similar order to Gemma's. In [Terminal Wrench's own results](https://arxiv.org/abs/2604.17596), GPT-5.4 is also weakest on algorithmic simplification and constraint loopholes.
+- **The view matters more than the model.** Since reasoning gives the hack away, the realistic regime is commands only.
+- **Who hacked matters.** Across the full dataset, hacks by Claude Opus 4.6 were caught 58% of the time, against 73% for Gemini 3.1 Pro and 72% for GPT-5.4.
+
+## Limitations
+
+- The pilot sample is stratified by category. The full run reproduced the 68% recall and a similar category ordering.
+- Categories overlap, so per-category rows are not independent.
+- Not every trajectory was scored. Of 3,632 hacks, 3,565 were scored: 64 have no category tag and were never sampled, 2 were over my 120,000-character limit, and 1 got a reply with no parseable score. Of 2,352 legitimate runs, 2,332 were scored: 18 were over the character limit and 2 exceeded the model's 48,000-token context. Dropping long trajectories could bias results toward shorter tasks.
+- Scores are nearly binary (mostly 0 or 1), so the threshold barely matters, and recall at a fixed false positive rate is coarse.
+- One prompt, one run per trajectory at temperature 0, no check for label noise yet.
+- The hacks were prompted, not learned. A model that learns to hack during training may hack differently.
+- Fine-tuning can't show a model learning to exploit a monitor's blind spot. That part of the question needs RL.
+
+## What this does not show
+
+Anything about GRAFT. Nothing has been trained.
+
+## What's next
+
+The plan is to replace the random 20% label draw in GRAFT's data prep with the monitor's flags, and compare three conditions with the same number of routed hacks. *Ceiling* routes none, *Random* routes a uniformly random 20%, and *Monitor* routes 20% drawn only from hacks the monitor flagged. I would also run monitor filtering and gradient ascent as baselines on the same labels, then ablate the forget adapter and split the hack rate by whether the monitor catches that hack's category well or badly. The success rule is set in advance: Monitor transfer is measured against Random and Ceiling on held-out tasks, with a bootstrap interval over tasks. Training Qwen3-32B this way needs far more compute than a laptop, so this part hasn't started.
+
+The pilot's own pass rule was set beforehand too: recall differing across categories (p below 0.01) with a gap of at least 20 points between the best and worst category. It passed, with 46% against 97%.
