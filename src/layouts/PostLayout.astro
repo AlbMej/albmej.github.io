@@ -115,24 +115,40 @@ const tagMeta = tags.length > 0 ? `${tags.join(" · ")} · ` : "";
                 }
             };
 
-            setActive(tocHeadings[0].id);
-            const observer = new IntersectionObserver(
-                (entries) => {
-                    const visible = entries
-                        .filter((entry) => entry.isIntersecting)
-                        .sort(
-                            (a, b) =>
-                                a.boundingClientRect.top -
-                                b.boundingClientRect.top,
-                        );
-                    if (visible[0]) {
-                        setActive((visible[0].target as HTMLElement).id);
-                    }
-                },
-                { rootMargin: "-84px 0px -70% 0px", threshold: 0 },
-            );
+            const updateActive = () => {
+                const atBottom =
+                    window.scrollY > 0 &&
+                    window.innerHeight + window.scrollY >=
+                        document.documentElement.scrollHeight - 2;
+                if (atBottom) {
+                    setActive(tocHeadings[tocHeadings.length - 1].id);
+                    return;
+                }
 
-            tocHeadings.forEach((heading) => observer.observe(heading));
+                let activeHeading = tocHeadings[0];
+                for (const heading of tocHeadings) {
+                    if (heading.getBoundingClientRect().top > 96) break;
+                    activeHeading = heading;
+                }
+                setActive(activeHeading.id);
+            };
+
+            let updateFrame = 0;
+            const scheduleUpdate = () => {
+                if (updateFrame) return;
+                updateFrame = window.requestAnimationFrame(() => {
+                    updateFrame = 0;
+                    updateActive();
+                });
+            };
+
+            setActive(tocHeadings[0].id);
+            window.addEventListener("scroll", scheduleUpdate, {
+                passive: true,
+            });
+            window.addEventListener("resize", scheduleUpdate);
+            window.addEventListener("hashchange", scheduleUpdate);
+            scheduleUpdate();
         }
     </script>
 </Layout>
