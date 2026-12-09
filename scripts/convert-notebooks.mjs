@@ -36,7 +36,7 @@ function yamlFrontmatterFromNotebook(notebook) {
     if (cell.cell_type !== 'markdown') continue;
     const text = Array.isArray(cell.source) ? cell.source.join('') : String(cell.source ?? '');
     const match = text.match(/^\s*---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/m);
-    if (match) return match[1].trim();
+    if (match) return match[1]; // Preserve all supplied fields, including unknown ones.
   }
   return null;
 }

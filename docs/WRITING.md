@@ -12,12 +12,13 @@ kicker: Research note
 summary: A one-sentence listing summary.
 tags: [evaluations, notes]
 draft: true
+featured: false
 ---
 
 Post text in Markdown.
 ```
 
-Allowed kickers are `Experiment`, `Research note`, `Essay`, and `Reading`. Add an optional `lede` or `readingTime`; otherwise reading time is estimated at 220 words per minute. Drafts appear in `npm run dev` and are omitted from production pages and RSS.
+Allowed kickers are `Experiment`, `Research note`, `Essay`, `Reading`, `Replication`, and `Tutorial`. `featured` is optional and defaults to `false`; set it to `true` to pin a non-draft post in the **Start here** section above Recent writing. Featured posts are ordered oldest first and do not repeat in the regular list. Add an optional `lede` or `readingTime`; otherwise reading time is estimated at 220 words per minute. Drafts appear in `npm run dev` and are omitted from production pages and RSS.
 
 ## Add a figure
 
@@ -45,7 +46,7 @@ The iframe is sandboxed with `allow-scripts` only, never `allow-same-origin`.
 
 ## Add a notebook
 
-Put `notebooks/<slug>.ipynb` in the repository. Underscores in notebook filenames are normalized to hyphens in the generated post slug. To set its post metadata, make the first Markdown cell contain a YAML block fenced by `---`, with the same fields required for a hand-written post. Include Markdown content after the closing fence. Without that block, conversion uses the first H1 as the title and creates a draft with an empty summary. For Markdown image references such as `./images/figure.png`, put the files in `public/safety/<notebook-basename>/images/`; conversion rewrites those references to public URLs.
+Put `notebooks/<slug>.ipynb` in the repository. Underscores in notebook filenames are normalized to hyphens in the generated post slug. To set its post metadata, make the first Markdown cell contain a YAML block fenced by `---`, with the same fields required for a hand-written post. The converter preserves the full YAML block—including `featured: true`, `kicker: Tutorial`, and fields it does not recognize—in generated frontmatter. Include Markdown content after the closing fence. Without that block, conversion uses the first H1 as the title and creates a draft with an empty summary. For Markdown image references such as `./images/figure.png`, put the files in `public/safety/<notebook-basename>/images/`; conversion rewrites those references to public URLs.
 
 Install Python, `nbconvert`, and `ipykernel` if needed. With `uv`, create an environment and install the converter dependencies:
 
@@ -65,9 +66,9 @@ uv pip install --python .venv\Scripts\python.exe nbconvert ipykernel
 
 `npm run dev` and `npm run build` convert notebooks without executing them. Generated `src/content/safety/_generated/<slug>.md` and `public/safety/*/notebook-output-*` files are ignored by Git and regenerated from notebooks; edit the notebook, not the converted files. Generated posts are served at `/safety/<slug>/`. Hand-written `.md` and `.mdx` posts belong directly in `src/content/safety/` and are tracked by Git.
 
-## Drafts and local checks
+## Drafts, sorting, and local checks
 
-Set `draft: true` to keep a post visible in development while excluding it from production and RSS. Remove or set `draft: false` when ready to publish.
+Set `draft: true` to keep a post visible in development while excluding it from production and RSS. Remove or set `draft: false` when ready to publish. Recent writing is rendered newest first by default; its sort button switches to oldest first and remembers the choice in browser storage. The sort applies only to regular posts, not the featured section.
 
 ```sh
 npm ci
