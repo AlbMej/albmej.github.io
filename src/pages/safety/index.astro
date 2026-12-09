@@ -13,8 +13,21 @@ const sameDatePriority = (post: (typeof allPosts)[number]) => {
     const index = sameDateOrder.indexOf(postSlug(post));
     return index === -1 ? sameDateOrder.length : index;
 };
-const posts = allPosts
-    .filter((post) => import.meta.env.DEV || !post.data.draft)
+const visiblePosts = allPosts.filter(
+    (post) => import.meta.env.DEV || !post.data.draft,
+);
+const featuredPosts = visiblePosts
+    .filter((post) => post.data.featured)
+    .sort((a, b) => {
+        const dateOrder = a.data.date.valueOf() - b.data.date.valueOf();
+        if (dateOrder) return dateOrder;
+        return (
+            sameDatePriority(a) - sameDatePriority(b) ||
+            postSlug(a).localeCompare(postSlug(b))
+        );
+    });
+const posts = visiblePosts
+    .filter((post) => !post.data.featured)
     .sort((a, b) => {
         const dateOrder = b.data.date.valueOf() - a.data.date.valueOf();
         if (dateOrder) return dateOrder;
@@ -40,6 +53,51 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
                 Experiments and notes on monitoring and evaluating AI agents.
             </p>
         </section>
+        {featuredPosts.length > 0 && (
+            <section
+                class="content featured-content"
+                aria-labelledby="start-here-heading"
+            >
+                <h2 class="kicker" id="start-here-heading">
+                    Start here
+                </h2>
+                <div class="post-list">
+                    {featuredPosts.map((post) => (
+                        <article class="post">
+                            <time
+                                class="date"
+                                datetime={post.data.date.toISOString()}
+                            >
+                                {dateFormatter.format(post.data.date)}
+                            </time>
+                            <div>
+                                <p class="kicker">{post.data.kicker}</p>
+                                <h3>
+                                    <a href={`/safety/${postSlug(post)}/`}>
+                                        {post.data.title}
+                                    </a>
+                                </h3>
+                                <p class="post-summary">{post.data.summary}</p>
+                                <p class="post-meta">
+                                    {post.data.tags.length > 0 && (
+                                        <span>
+                                            {post.data.tags.join(" · ")}
+                                        </span>
+                                    )}
+                                    {post.data.tags.length > 0 && (
+                                        <span aria-hidden="true">·</span>
+                                    )}
+                                    <span>{readingTime(post)}</span>
+                                    {post.data.draft && (
+                                        <span class="tag">Draft</span>
+                                    )}
+                                </p>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            </section>
+        )}
         <section class="content" aria-labelledby="recent-heading">
             <div class="section-heading">
                 <h2 id="recent-heading">Recent writing</h2>
