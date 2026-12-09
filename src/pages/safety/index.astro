@@ -101,12 +101,26 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
         <section class="content" aria-labelledby="recent-heading">
             <div class="section-heading">
                 <h2 id="recent-heading">Recent writing</h2>
-                <span class="sort">Newest first&nbsp; ↓</span>
+                {posts.length >= 2 && (
+                    <button
+                        type="button"
+                        class="sort-toggle"
+                        data-safety-sort-toggle
+                        aria-pressed="false"
+                        aria-label="Currently sorted newest first"
+                        hidden
+                    >
+                        Newest first ↓
+                    </button>
+                )}
             </div>
             {posts.length > 0 ? (
-                <div class="post-list">
+                <div class="post-list" data-safety-post-list>
                     {posts.map((post) => (
-                        <article class="post">
+                        <article
+                            class="post"
+                            data-date={post.data.date.toISOString()}
+                        >
                             <time
                                 class="date"
                                 datetime={post.data.date.toISOString()}
@@ -144,4 +158,51 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
             )}
         </section>
     </main>
+    <script is:inline>
+        (() => {
+            const list = document.querySelector("[data-safety-post-list]");
+            const button = document.querySelector("[data-safety-sort-toggle]");
+            if (!list || !button) return;
+
+            let order = "newest";
+            try {
+                order =
+                    localStorage.getItem("safety-sort") === "oldest"
+                        ? "oldest"
+                        : "newest";
+            } catch {
+                // Keep the server-rendered newest-first order when storage is unavailable.
+            }
+
+            const applyOrder = () => {
+                const rows = [...list.querySelectorAll(":scope > [data-date]")];
+                rows.sort((a, b) => {
+                    const dateOrder = a.dataset.date.localeCompare(
+                        b.dataset.date,
+                    );
+                    return order === "oldest" ? dateOrder : -dateOrder;
+                });
+                rows.forEach((row) => list.append(row));
+                button.textContent =
+                    order === "oldest" ? "Oldest first ↑" : "Newest first ↓";
+                button.setAttribute("aria-pressed", String(order === "oldest"));
+                button.setAttribute(
+                    "aria-label",
+                    `Currently sorted ${order} first`,
+                );
+            };
+
+            applyOrder();
+            button.hidden = list.children.length < 2;
+            button.addEventListener("click", () => {
+                order = order === "newest" ? "oldest" : "newest";
+                applyOrder();
+                try {
+                    localStorage.setItem("safety-sort", order);
+                } catch {
+                    // The selected order still applies for this page view.
+                }
+            });
+        })();
+    </script>
 </Layout>

@@ -58,6 +58,9 @@ h1 { max-width: 720px; margin-bottom: 14px; font: 400 clamp(38px, 7vw, 58px)/1.0
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .section-heading h2 { margin: 0; font: 400 23px/1.3 var(--serif); }
 .sort { color: var(--muted); font-size: 12px; }
+.sort-toggle { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; font-size: 12px; line-height: 1.4; }
+.sort-toggle:hover { border-color: var(--green); color: var(--green); }
+.sort-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .post-list { border-top: 1px solid var(--line); }
 .post { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 18px; padding: 22px 0; border-bottom: 1px solid var(--line); }
 .date { padding-top: 4px; color: var(--muted); font-size: 12px; white-space: nowrap; }
