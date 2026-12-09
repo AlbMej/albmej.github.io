@@ -20,6 +20,12 @@ Post text in Markdown.
 
 Allowed kickers are `Experiment`, `Research note`, `Essay`, `Reading`, `Replication`, and `Tutorial`. `featured` is optional and defaults to `false`; set it to `true` to pin a non-draft post in the **Start here** section above Recent writing. Featured posts are ordered oldest first and do not repeat in the regular list. Add an optional `lede` or `readingTime`; otherwise reading time is estimated at 220 words per minute. Drafts appear in `npm run dev` and are omitted from production pages and RSS.
 
+## Headings, contents, and appendices
+
+Use Markdown `##` and `###` headings for article sections. Astro generates stable heading IDs, and articles with at least four H2/H3 headings automatically get a table of contents: a sticky sidebar on desktop and a collapsible **On this page** menu on mobile. H3 headings appear nested under the preceding H2. The current section is highlighted as you read.
+
+Appendices are ordinary sections; add one only when the article has appendix content, for example `## Appendix A: Full Prompts`. They appear in the generated contents automatically and can include the same Markdown/MDX content as the rest of the article, including figures, tables, code, and HTML embeds. No appendix placeholder or TOC entry is added when there are no appendices.
+
 ## Add a figure
 
 Put the image at `public/safety/<slug>/<filename>.png` (also supports JPG, SVG, and WebP), then import and use the component in MDX:

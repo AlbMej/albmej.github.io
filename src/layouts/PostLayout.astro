@@ -1,38 +1,138 @@
 ---
-import Layout from './Layout.astro';
+import Layout from "./Layout.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+
+type TocLink = { slug: string; text: string };
+type TocSection = TocLink & { children: TocLink[] };
 
 interface Props {
-  title: string;
-  kicker: string;
-  date: Date;
-  readingTime: string;
-  tags: string[];
-  summary: string;
-  lede?: string;
+    title: string;
+    kicker: string;
+    date: Date;
+    readingTime: string;
+    tags: string[];
+    summary: string;
+    lede?: string;
+    headings: { depth: number; slug: string; text: string }[];
 }
 
-const { title, kicker, date, readingTime, tags, summary, lede } = Astro.props;
-const formattedDate = new Intl.DateTimeFormat('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  timeZone: 'UTC',
+const { title, kicker, date, readingTime, tags, summary, lede, headings } =
+    Astro.props;
+const tocSections: TocSection[] = [];
+for (const heading of headings) {
+    if (heading.depth === 2) {
+        tocSections.push({
+            slug: heading.slug,
+            text: heading.text,
+            children: [],
+        });
+    } else if (heading.depth === 3 && tocSections.length > 0) {
+        tocSections[tocSections.length - 1].children.push({
+            slug: heading.slug,
+            text: heading.text,
+        });
+    }
+}
+const tocEntryCount = tocSections.reduce(
+    (count, section) => count + 1 + section.children.length,
+    0,
+);
+const hasTableOfContents = tocEntryCount >= 4;
+const formattedDate = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
 }).format(date);
-const tagMeta = tags.length > 0 ? `${tags.join(' · ')} · ` : '';
+const tagMeta = tags.length > 0 ? `${tags.join(" · ")} · ` : "";
 ---
+
 <Layout title={title} description={summary}>
-  <main class="wrap article-wrap">
-    <a class="back" href="/safety/">← All writing</a>
-    <article>
-      <header class="article-head">
-        <p class="kicker">{kicker}</p>
-        <h1>{title}</h1>
-        {lede && <p class="article-lede">{lede}</p>}
-        <p class="byline">Alberto Mejia <span aria-hidden="true">·</span> {formattedDate} <span aria-hidden="true">·</span> {tagMeta}{readingTime}</p>
-      </header>
-      <div class="prose">
-        <slot />
-      </div>
-    </article>
-  </main>
+    <main
+        class:list={[
+            "wrap",
+            "article-wrap",
+            hasTableOfContents && "article-wrap--with-toc",
+        ]}
+    >
+        <a class="back" href="/safety/">
+            ← All writing
+        </a>
+        <div
+            class:list={[
+                "article-grid",
+                hasTableOfContents && "article-grid--with-toc",
+            ]}
+        >
+            {hasTableOfContents && (
+                <aside class="article-toc-desktop">
+                    <p class="toc-eyebrow">On this page</p>
+                    <TableOfContents sections={tocSections} />
+                </aside>
+            )}
+            <article>
+                <header class="article-head">
+                    <p class="kicker">{kicker}</p>
+                    <h1>{title}</h1>
+                    {lede && <p class="article-lede">{lede}</p>}
+                    <p class="byline">
+                        Alberto Mejia <span aria-hidden="true">·</span>{" "}
+                        {formattedDate} <span aria-hidden="true">·</span>{" "}
+                        {tagMeta}
+                        {readingTime}
+                    </p>
+                </header>
+                {hasTableOfContents && (
+                    <details class="article-toc-mobile">
+                        <summary>On this page</summary>
+                        <TableOfContents sections={tocSections} />
+                    </details>
+                )}
+                <div class="prose">
+                    <slot />
+                </div>
+            </article>
+        </div>
+    </main>
+    <script>
+        const tocLinks = [
+            ...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"),
+        ];
+        const tocHeadings = [
+            ...document.querySelectorAll<HTMLElement>(
+                ".prose h2[id], .prose h3[id]",
+            ),
+        ];
+
+        if (tocLinks.length > 0 && tocHeadings.length > 0) {
+            const setActive = (id: string) => {
+                for (const link of tocLinks) {
+                    if (link.hash === `#${id}`) {
+                        link.setAttribute("aria-current", "location");
+                    } else {
+                        link.removeAttribute("aria-current");
+                    }
+                }
+            };
+
+            setActive(tocHeadings[0].id);
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    const visible = entries
+                        .filter((entry) => entry.isIntersecting)
+                        .sort(
+                            (a, b) =>
+                                a.boundingClientRect.top -
+                                b.boundingClientRect.top,
+                        );
+                    if (visible[0]) {
+                        setActive((visible[0].target as HTMLElement).id);
+                    }
+                },
+                { rootMargin: "-84px 0px -70% 0px", threshold: 0 },
+            );
+
+            tocHeadings.forEach((heading) => observer.observe(heading));
+        }
+    </script>
 </Layout>
