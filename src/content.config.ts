@@ -11,6 +11,7 @@ const safety = defineCollection({
     tags: z.array(z.string()),
     readingTime: z.string().optional(),
     draft: z.boolean().default(false),
+    featured: z.boolean().default(false),
     lede: z.string().optional(),
   }),
 });
