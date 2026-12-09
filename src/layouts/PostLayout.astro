@@ -115,7 +115,35 @@ const tagMeta = tags.length > 0 ? `${tags.join(" · ")} · ` : "";
                 }
             };
 
+            const getAnchorId = () => {
+                try {
+                    const id = decodeURIComponent(
+                        window.location.hash.slice(1),
+                    );
+                    return tocHeadings.some((heading) => heading.id === id)
+                        ? id
+                        : null;
+                } catch {
+                    return null;
+                }
+            };
+            let anchorTargetId = getAnchorId();
+
             const updateActive = () => {
+                const anchorTarget = tocHeadings.find(
+                    (heading) => heading.id === anchorTargetId,
+                );
+                const anchorBounds = anchorTarget?.getBoundingClientRect();
+                if (
+                    anchorTarget &&
+                    anchorBounds &&
+                    anchorBounds.top < window.innerHeight &&
+                    anchorBounds.bottom > 0
+                ) {
+                    setActive(anchorTarget.id);
+                    return;
+                }
+
                 const atBottom =
                     window.scrollY > 0 &&
                     window.innerHeight + window.scrollY >=
@@ -142,12 +170,54 @@ const tagMeta = tags.length > 0 ? `${tags.join(" · ")} · ` : "";
                 });
             };
 
-            setActive(tocHeadings[0].id);
+            const clearAnchorTarget = () => {
+                if (!anchorTargetId) return;
+                anchorTargetId = null;
+                scheduleUpdate();
+            };
+            const activateAnchorTarget = (link: HTMLAnchorElement) => {
+                anchorTargetId = decodeURIComponent(link.hash.slice(1));
+                setActive(anchorTargetId);
+            };
+
+            for (const link of tocLinks) {
+                link.addEventListener("click", () =>
+                    activateAnchorTarget(link),
+                );
+            }
+            setActive(anchorTargetId ?? tocHeadings[0].id);
             window.addEventListener("scroll", scheduleUpdate, {
                 passive: true,
             });
             window.addEventListener("resize", scheduleUpdate);
-            window.addEventListener("hashchange", scheduleUpdate);
+            window.addEventListener("hashchange", () => {
+                anchorTargetId = getAnchorId();
+                scheduleUpdate();
+            });
+            window.addEventListener("wheel", clearAnchorTarget, {
+                passive: true,
+            });
+            window.addEventListener("touchstart", clearAnchorTarget, {
+                passive: true,
+            });
+            window.addEventListener("pointerdown", clearAnchorTarget, {
+                passive: true,
+            });
+            window.addEventListener("keydown", (event) => {
+                if (
+                    [
+                        "ArrowDown",
+                        "ArrowUp",
+                        "PageDown",
+                        "PageUp",
+                        "Home",
+                        "End",
+                        " ",
+                    ].includes(event.key)
+                ) {
+                    clearAnchorTarget();
+                }
+            });
             scheduleUpdate();
         }
     </script>
