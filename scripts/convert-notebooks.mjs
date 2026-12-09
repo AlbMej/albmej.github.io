@@ -50,9 +50,9 @@ function yamlQuote(value) {
 }
 
 function safeSlug(filename) {
-  const slug = path.basename(filename, path.extname(filename));
+  const slug = path.basename(filename, path.extname(filename)).replace(/_/g, '-');
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) {
-    throw new Error(`Notebook name must use only letters, numbers, and hyphens: ${filename}`);
+    throw new Error(`Notebook name must use only letters, numbers, hyphens, and underscores: ${filename}`);
   }
   return slug;
 }
@@ -74,6 +74,7 @@ async function walkFiles(directory) {
 }
 
 async function convertNotebook(notebookPath, runner) {
+  const sourceSlug = path.basename(notebookPath, path.extname(notebookPath));
   const slug = safeSlug(path.basename(notebookPath));
   const notebook = JSON.parse(await fs.readFile(notebookPath, 'utf8'));
   let suppliedFrontmatter = yamlFrontmatterFromNotebook(notebook);
@@ -135,10 +136,19 @@ async function convertNotebook(notebookPath, runner) {
       assetMap.set(path.relative(notebookAssets, sourcePath).split(path.sep).join('/'), outputName);
     }
 
+    const sourceImageDir = path.join(publicSafetyDir, sourceSlug, 'images');
+    const sourceImages = new Set((await walkFiles(sourceImageDir)).map((file) =>
+      path.relative(sourceImageDir, file).split(path.sep).join('/'),
+    ));
     body = body.replace(/\((?:[^()]*(?:_files|files)\/)?([^()]+\.(?:png|jpe?g|gif|svg|webp))\)/gi, (match, filename) => {
       const normalized = filename.replace(/^.*(?:_files|files)\//, '').replace(/^\//, '');
       const outputName = [...assetMap.entries()].find(([assetPath]) => assetPath === normalized || assetPath.endsWith(`/${normalized}`))?.[1];
-      return outputName ? `(/safety/${slug}/${outputName})` : match;
+      if (outputName) return `(/safety/${slug}/${outputName})`;
+      const sourceImage = normalized.match(/^\.\/images\/(.+)$/);
+      if (sourceImage && sourceImages.has(sourceImage[1])) {
+        return `(/safety/${sourceSlug}/images/${sourceImage[1]})`;
+      }
+      return match;
     });
 
     const markdown = `---\n${suppliedFrontmatter}\n---\n\n<!-- Generated from notebooks/${path.basename(notebookPath)}; edit the notebook instead. -->\n\n${body.trimEnd()}\n`;

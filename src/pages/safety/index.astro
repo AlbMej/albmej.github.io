@@ -4,9 +4,25 @@ import Layout from "../../layouts/Layout.astro";
 import { postSlug, readingTime } from "../../lib/safety";
 
 const allPosts = await getCollection("safety");
+const sameDateOrder = [
+    "sleight-bench-pilot",
+    "graft-135m-repro",
+    "graft-monitor-pilot",
+];
+const sameDatePriority = (post: (typeof allPosts)[number]) => {
+    const index = sameDateOrder.indexOf(postSlug(post));
+    return index === -1 ? sameDateOrder.length : index;
+};
 const posts = allPosts
     .filter((post) => import.meta.env.DEV || !post.data.draft)
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+    .sort((a, b) => {
+        const dateOrder = b.data.date.valueOf() - a.data.date.valueOf();
+        if (dateOrder) return dateOrder;
+        return (
+            sameDatePriority(a) - sameDatePriority(b) ||
+            postSlug(a).localeCompare(postSlug(b))
+        );
+    });
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "2-digit",

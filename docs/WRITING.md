@@ -45,7 +45,7 @@ The iframe is sandboxed with `allow-scripts` only, never `allow-same-origin`.
 
 ## Add a notebook
 
-Put `notebooks/<slug>.ipynb` in the repository. To set its post metadata, make the first Markdown cell contain a YAML block fenced by `---`, with the same fields required for a hand-written post. Include Markdown content after the closing fence. Without that block, conversion uses the first H1 as the title and creates a draft with an empty summary.
+Put `notebooks/<slug>.ipynb` in the repository. Underscores in notebook filenames are normalized to hyphens in the generated post slug. To set its post metadata, make the first Markdown cell contain a YAML block fenced by `---`, with the same fields required for a hand-written post. Include Markdown content after the closing fence. Without that block, conversion uses the first H1 as the title and creates a draft with an empty summary. For Markdown image references such as `./images/figure.png`, put the files in `public/safety/<notebook-basename>/images/`; conversion rewrites those references to public URLs.
 
 Install Python, `nbconvert`, and `ipykernel` if needed. With `uv`, create an environment and install the converter dependencies:
 
