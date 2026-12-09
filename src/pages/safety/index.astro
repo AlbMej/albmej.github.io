@@ -5,9 +5,9 @@ import { postSlug, readingTime } from "../../lib/safety";
 
 const allPosts = await getCollection("safety");
 const sameDateOrder = [
-    "sleight-bench-pilot",
-    "graft-135m-repro",
     "graft-monitor-pilot",
+    "graft-135m-repro",
+    "sleight-bench-pilot",
 ];
 const sameDatePriority = (post: (typeof allPosts)[number]) => {
     const index = sameDateOrder.indexOf(postSlug(post));
