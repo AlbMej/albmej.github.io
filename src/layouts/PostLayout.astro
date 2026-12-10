@@ -55,15 +55,15 @@ const tagMeta = tags.length > 0 ? `${tags.join(" · ")} · ` : "";
             hasTableOfContents && "article-wrap--with-toc",
         ]}
     >
-        <a class="back" href="/safety/">
-            ← All writing
-        </a>
         <div
             class:list={[
                 "article-grid",
                 hasTableOfContents && "article-grid--with-toc",
             ]}
         >
+            <a class="back" href="/safety/">
+                ← All writing
+            </a>
             {hasTableOfContents && (
                 <aside class="article-toc-desktop">
                     <p class="toc-eyebrow">On this page</p>
