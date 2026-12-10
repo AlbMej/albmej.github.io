@@ -56,9 +56,8 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 ---
 
 <Layout title="AI safety" description="Experiments, notes, & open questions.">
-    <main class="wrap home-wrap">
+    <main class="wrap home-wrap safety-index">
         <section class="intro">
-            <p class="kicker">Experiments, notes, &amp; open questions</p>
             <h1>AI Safety notes.</h1>
             <p class="intro-copy">
                 Experiments and notes on monitoring and evaluating AI agents.
@@ -240,13 +239,29 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 </Layout>
 
 <style>
+    .safety-index {
+        padding-top: clamp(24px, 3vw, 36px);
+    }
+
+    .safety-index .intro {
+        padding-bottom: 18px;
+    }
+
+    .safety-index .content {
+        padding-top: 18px;
+    }
+
+    .safety-index .section-heading {
+        margin-bottom: 10px;
+    }
+
     .featured-content > h2 {
         text-align: center;
     }
 
     .featured-post {
         text-align: center;
-        padding: clamp(24px, 5vw, 42px) clamp(18px, 5vw, 42px);
+        padding: clamp(16px, 2vw, 24px) clamp(16px, 4vw, 34px);
         border: 1px solid var(--line);
         border-radius: 8px;
         background: var(--green-soft);
@@ -256,18 +271,24 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
         margin-top: 12px;
     }
 
+    .featured-post > .kicker {
+        margin-bottom: 8px;
+    }
+
     .featured-post h3 {
         max-width: 640px;
-        margin: 0 auto 12px;
-        font: 400 clamp(27px, 4.4vw, 38px)/1.15 var(--serif);
+        margin: 0 auto 8px;
+        font: 400 clamp(24px, 4vw, 34px)/1.15 var(--serif);
         letter-spacing: -.035em;
         text-wrap: balance;
     }
 
     .featured-summary {
-        max-width: 56ch;
-        margin: 0 auto 12px;
+        max-width: 64ch;
+        margin: 0 auto 8px;
         color: var(--body-muted);
+        font-size: 15px;
+        line-height: 1.5;
     }
 
     .featured-meta {
@@ -276,7 +297,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
         justify-content: center;
         align-items: center;
         gap: 6px;
-        margin: 0 0 16px;
+        margin: 0 0 10px;
         color: var(--body-muted);
         font-size: 12px;
     }
