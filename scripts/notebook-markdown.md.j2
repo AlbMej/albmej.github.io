@@ -1,9 +1,20 @@
 {% extends 'markdown/index.md.j2' %}
 
+{% block input %}
+{%- if cell.source | trim -%}
+{{ '\n\n' }}<details class="notebook-input" data-notebook-cell="input" open>
+<summary>Code</summary>
+
+{{ super() | trim }}
+
+</details>{{ '\n\n' }}
+{%- endif -%}
+{% endblock input %}
+
 {% block outputs scoped %}
 {%- set rendered_output = super() -%}
 {%- if rendered_output | trim -%}
-{{ '\n\n' }}<details class="notebook-output" data-notebook-output>
+{{ '\n\n' }}<details class="notebook-output" data-notebook-cell="output">
 <summary>Output</summary>
 
 {{ rendered_output }}

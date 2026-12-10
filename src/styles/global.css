@@ -134,9 +134,8 @@ figcaption { margin-top: 12px; color: var(--muted); font: 12px/1.5 var(--sans); 
 .open-demo { display: inline-block; margin: 12px 8px 2px; color: var(--green); font: 12px/1.5 var(--sans); }
 .prose pre, pre.astro-code { max-width: 100%; margin: 22px 0; padding: 17px 19px; overflow-x: auto; border: 1px solid var(--line); border-radius: 7px; background: var(--code-bg) !important; color: var(--code-ink); font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
 .prose code:not(pre code) { padding: .12em .32em; border-radius: 4px; background: var(--code-bg); color: var(--code-ink); font: .84em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.astro-code span { color: var(--shiki-light) !important; }
-:root[data-theme='dark'] .astro-code span { color: var(--shiki-dark) !important; }
-:root[data-theme='dark'] .astro-code { background-color: var(--code-bg) !important; }
+.astro-code, .astro-code span[style] { color: var(--shiki-light, var(--code-ink)); }
+:root[data-theme='dark'] :is(.astro-code, .astro-code span[style]) { color: var(--shiki-dark, var(--code-ink)); }
 .prose hr { margin: 32px 0; border: 0; border-top: 1px solid var(--line); }
 .prose table { width: 100%; border-collapse: collapse; font: 14px/1.5 var(--sans); }
 .prose th, .prose td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }

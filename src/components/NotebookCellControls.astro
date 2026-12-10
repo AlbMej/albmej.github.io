@@ -1,0 +1,133 @@
+<div class="notebook-controls" data-notebook-controls hidden>
+    <button type="button" data-cell-toggle="input" data-cell-label="Code">Collapse All Code</button>
+    <button type="button" data-cell-toggle="output" data-cell-label="Outputs">Expand All Outputs</button>
+</div>
+
+<style>
+    .notebook-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 18px;
+    }
+
+    .notebook-controls[hidden] {
+        display: none;
+    }
+
+    .notebook-controls button,
+    :global(.notebook-copy) {
+        padding: 5px 11px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: var(--surface);
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+    .notebook-controls button:hover,
+    :global(.notebook-copy:hover) {
+        border-color: var(--green);
+    }
+
+    .notebook-controls button:focus-visible,
+    :global(.notebook-copy:focus-visible),
+    :global([data-notebook-cell] summary:focus-visible) {
+        outline: 2px solid var(--green);
+        outline-offset: 3px;
+    }
+
+    :global([data-notebook-cell]) {
+        position: relative;
+        margin: 0 0 18px;
+        padding: 0 12px;
+        border-inline-start: 2px solid var(--line);
+    }
+
+    :global([data-notebook-cell] summary) {
+        padding: 9px 0;
+        color: var(--green);
+        font: 650 13px/1.5 var(--sans);
+        cursor: pointer;
+    }
+
+    :global([data-notebook-cell] > pre) {
+        margin: 0 0 10px;
+    }
+
+    :global([data-notebook-cell][open]:has(.notebook-copy) summary) {
+        padding-inline-end: 110px;
+    }
+
+    :global(.notebook-copy) {
+        position: absolute;
+        top: 4px;
+        inset-inline-end: 12px;
+        padding: 3px 8px;
+        font-size: 12px;
+    }
+</style>
+
+<script>
+    const controls = document.querySelector<HTMLElement>("[data-notebook-controls]");
+    const cells = [...document.querySelectorAll<HTMLDetailsElement>(".prose details[data-notebook-cell]")];
+
+    if (controls && cells.length > 0) {
+        const buttons = controls.querySelectorAll<HTMLButtonElement>("[data-cell-toggle]");
+        for (const button of buttons) {
+            const group = cells.filter((cell) => cell.dataset.notebookCell === button.dataset.cellToggle);
+            if (group.length === 0) {
+                button.hidden = true;
+                continue;
+            }
+
+            const syncToggle = () => {
+                const action = group.some((cell) => cell.open) ? "Collapse" : "Expand";
+                button.textContent = `${action} All ${button.dataset.cellLabel}`;
+            };
+
+            for (const cell of group) cell.addEventListener("toggle", syncToggle);
+            button.addEventListener("click", () => {
+                const expand = group.every((cell) => !cell.open);
+                for (const cell of group) cell.open = expand;
+                syncToggle();
+            });
+            syncToggle();
+        }
+        controls.hidden = false;
+
+        for (const cell of cells) {
+            const blocks = [...cell.querySelectorAll("pre")];
+            if (blocks.length === 0) continue;
+
+            const copy = document.createElement("button");
+            const label = cell.dataset.notebookCell === "input" ? "Copy code" : "Copy output";
+            copy.type = "button";
+            copy.className = "notebook-copy";
+            copy.textContent = "Copy";
+            copy.setAttribute("aria-label", label);
+            let reset: number | undefined;
+
+            copy.addEventListener("click", async () => {
+                window.clearTimeout(reset);
+                try {
+                    const text = blocks.map((block) => block.textContent ?? "").join("\n");
+                    await navigator.clipboard.writeText(text);
+                    copy.textContent = "Copied";
+                    copy.setAttribute("aria-label", `${label}: copied`);
+                } catch {
+                    copy.textContent = "Copy unavailable";
+                    copy.setAttribute("aria-label", `${label}: unavailable`);
+                }
+
+                reset = window.setTimeout(() => {
+                    copy.textContent = "Copy";
+                    copy.setAttribute("aria-label", label);
+                }, 1800);
+            });
+            cell.append(copy);
+        }
+    }
+</script>

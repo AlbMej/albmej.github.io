@@ -29,10 +29,11 @@ export default defineConfig({
   integrations: [devNotebooks, mdx(), sitemap()],
   markdown: {
     shikiConfig: {
-      theme: {
+      themes: {
         light: 'github-light',
         dark: 'github-dark',
       },
+      defaultColor: false,
       wrap: true,
     },
   },
