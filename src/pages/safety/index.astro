@@ -26,16 +26,14 @@ const featuredPosts = visiblePosts
             postSlug(a).localeCompare(postSlug(b))
         );
     });
-const posts = visiblePosts
-    .filter((post) => !post.data.featured)
-    .sort((a, b) => {
-        const dateOrder = b.data.date.valueOf() - a.data.date.valueOf();
-        if (dateOrder) return dateOrder;
-        return (
-            sameDatePriority(a) - sameDatePriority(b) ||
-            postSlug(a).localeCompare(postSlug(b))
-        );
-    });
+const posts = visiblePosts.toSorted((a, b) => {
+    const dateOrder = b.data.date.valueOf() - a.data.date.valueOf();
+    if (dateOrder) return dateOrder;
+    return (
+        sameDatePriority(a) - sameDatePriority(b) ||
+        postSlug(a).localeCompare(postSlug(b))
+    );
+});
 const categoryLabels = {
     Experiment: "Experiments",
     "Research note": "Notes",
@@ -135,7 +133,14 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
                                 {dateFormatter.format(post.data.date)}
                             </time>
                             <div>
-                                <p class="kicker">{post.data.kicker}</p>
+                                <p class="kicker post-category">
+                                    {post.data.kicker}
+                                    {post.data.featured && (
+                                        <span class="tag featured-badge">
+                                            <span aria-hidden="true">★</span> Featured
+                                        </span>
+                                    )}
+                                </p>
                                 <h3>
                                     <a href={`/safety/${postSlug(post)}/`}>
                                         {post.data.title}
@@ -317,6 +322,18 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 
     .featured-link:hover {
         background: var(--surface);
+    }
+
+    .post-category {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .featured-badge {
+        letter-spacing: normal;
+        text-transform: none;
     }
 
     .category-filters {

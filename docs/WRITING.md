@@ -18,7 +18,7 @@ featured: false
 Post text in Markdown.
 ```
 
-Allowed kickers are `Experiment`, `Research note`, `Essay`, `Reading`, `Replication`, and `Tutorial`. `featured` is optional and defaults to `false`; set it to `true` to pin a non-draft post in the **Start here** section above Recent writing. Featured posts are ordered oldest first and do not repeat in the regular list. Add an optional `lede` or `readingTime`; otherwise reading time is estimated at 220 words per minute. Drafts appear in `npm run dev` and are omitted from production pages and RSS.
+Allowed kickers are `Experiment`, `Research note`, `Essay`, `Reading`, `Replication`, and `Tutorial`. `featured` is optional and defaults to `false`; set it to `true` to pin a non-draft post in the **Start here** section above Recent writing. The **Start here** cards are ordered oldest first. Featured posts also appear in Recent writing with a **Featured** badge and participate in archive sorting and category filters. Add an optional `lede` or `readingTime`; otherwise reading time is estimated at 220 words per minute. Drafts appear in `npm run dev` and are omitted from production pages and RSS.
 
 ## Headings, contents, and appendices
 
@@ -74,7 +74,7 @@ uv pip install --python .venv\Scripts\python.exe nbconvert ipykernel
 
 ## Drafts, sorting, and local checks
 
-Set `draft: true` to keep a post visible in development while excluding it from production and RSS. Remove or set `draft: false` when ready to publish. Recent writing is rendered newest first by default; its sort button switches to oldest first and remembers the choice in browser storage. The sort applies only to regular posts, not the featured section.
+Set `draft: true` to keep a post visible in development while excluding it from production and RSS. Remove or set `draft: false` when ready to publish. Recent writing is rendered newest first by default; its sort button switches to oldest first and remembers the choice in browser storage. The sort applies to the full Recent writing list. The **Start here** cards keep their own order.
 
 ```sh
 npm ci
