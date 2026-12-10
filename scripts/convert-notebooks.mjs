@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const notebookDir = path.join(root, 'notebooks');
+const notebookTemplate = fileURLToPath(new URL('./notebook-markdown.md.j2', import.meta.url));
 const contentDir = path.join(root, 'src', 'content', 'safety', '_generated');
 const publicSafetyDir = path.join(root, 'public', 'safety');
 
@@ -85,6 +86,7 @@ async function convertNotebook(notebookPath, runner) {
     const result = runPython(runner, [
       '-m', 'nbconvert',
       '--to', 'markdown',
+      '--template-file', notebookTemplate,
       '--output-dir', tempDir,
       '--output', slug,
       `--NbConvertApp.output_files_dir=${assetFolder}`,

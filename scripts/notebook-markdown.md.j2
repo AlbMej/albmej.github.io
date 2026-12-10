@@ -1,0 +1,13 @@
+{% extends 'markdown/index.md.j2' %}
+
+{% block outputs scoped %}
+{%- set rendered_output = super() -%}
+{%- if rendered_output | trim -%}
+{{ '\n\n' }}<details class="notebook-output" data-notebook-output>
+<summary>Output</summary>
+
+{{ rendered_output }}
+
+</details>{{ '\n\n' }}
+{%- endif -%}
+{% endblock outputs %}

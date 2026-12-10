@@ -1,0 +1,65 @@
+<button class="output-toggle" type="button" data-notebook-output-toggle hidden>
+    Expand All Outputs
+</button>
+
+<style>
+    .output-toggle {
+        margin: 0 0 18px;
+        padding: 5px 11px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: var(--surface);
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+    .output-toggle:hover {
+        border-color: var(--green);
+    }
+
+    .output-toggle:focus-visible,
+    :global(.notebook-output summary:focus-visible) {
+        outline: 2px solid var(--green);
+        outline-offset: 3px;
+    }
+
+    :global(.notebook-output) {
+        margin: 0 0 22px;
+        padding: 0 12px;
+        border-inline-start: 2px solid var(--line);
+    }
+
+    :global(.notebook-output summary) {
+        padding: 6px 0;
+        color: var(--green);
+        font: 650 13px/1.5 var(--sans);
+        cursor: pointer;
+    }
+</style>
+
+<script>
+    const toggle = document.querySelector<HTMLButtonElement>("[data-notebook-output-toggle]");
+    const outputs = [...document.querySelectorAll<HTMLDetailsElement>(".prose details[data-notebook-output]")];
+
+    if (toggle && outputs.length > 0) {
+        const syncToggle = () => {
+            const anyOpen = outputs.some((output) => output.open);
+            toggle.textContent = anyOpen ? "Collapse All Outputs" : "Expand All Outputs";
+        };
+
+        for (const output of outputs) {
+            output.addEventListener("toggle", syncToggle);
+        }
+        toggle.addEventListener("click", () => {
+            const expand = outputs.every((output) => !output.open);
+            for (const output of outputs) {
+                output.open = expand;
+            }
+            syncToggle();
+        });
+        syncToggle();
+        toggle.hidden = false;
+    }
+</script>

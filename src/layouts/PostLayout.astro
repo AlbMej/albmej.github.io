@@ -88,6 +88,7 @@ const tagMeta = tags.length > 0 ? `${tags.join(" · ")} · ` : "";
                         <TableOfContents sections={tocSections} />
                     </details>
                 )}
+                <slot name="article-tools" />
                 <div class="prose">
                     <slot />
                 </div>
