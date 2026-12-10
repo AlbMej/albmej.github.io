@@ -70,7 +70,7 @@ uv pip install --python .venv\Scripts\python.exe nbconvert ipykernel
 .venv\Scripts\Activate.ps1
 ```
 
-`npm run dev` and `npm run build` convert notebooks without executing them. Generated `src/content/safety/_generated/<slug>.md` and `public/safety/*/notebook-output-*` files are ignored by Git and regenerated from notebooks; edit the notebook, not the converted files. Generated posts are served at `/safety/<slug>/`. Hand-written `.md` and `.mdx` posts belong directly in `src/content/safety/` and are tracked by Git.
+`npm run dev` and `npm run build` convert notebooks without executing them. The dev server also regenerates their pages after changes to the converter or its template. Generated `src/content/safety/_generated/<slug>.md` and `public/safety/*/notebook-output-*` files are ignored by Git and regenerated from notebooks; edit the notebook, not the converted files. Generated posts are served at `/safety/<slug>/`. Hand-written `.md` and `.mdx` posts belong directly in `src/content/safety/` and are tracked by Git.
 
 ## Drafts, sorting, and local checks
 
