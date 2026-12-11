@@ -4,7 +4,6 @@ const links = [
   { label: 'Home', href: '/', secondary: false },
   { label: 'Experience', href: '/experience/', secondary: true },
   { label: 'Education', href: '/education/', secondary: true },
-  { label: 'Projects', href: '/projects/', secondary: true },
   { label: 'Contact', href: '/contact/', secondary: false },
   { label: 'Safety', href: '/safety/', secondary: false },
 ];
@@ -22,7 +21,7 @@ const links = [
           {label}
         </a>
       ))}
-      <a class="cv-link" href="/Alberto_Mejia_Resume.pdf">CV</a>
+      <button class="cv-link" type="button" data-resume-open aria-haspopup="dialog">Resume</button>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false">☾ Dark mode</button>
     </nav>
   </div>

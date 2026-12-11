@@ -38,6 +38,14 @@ const pageTitle = title === 'Alberto Mejia' ? title : `${title} — Alberto Meji
   </head>
   <body>
     <Header />
+    <dialog class="resume-dialog" data-resume-dialog aria-labelledby="resume-title">
+      <div class="resume-dialog-head">
+        <div><p class="kicker">Curriculum vitae</p><h2 id="resume-title">Alberto Mejia</h2></div>
+        <button class="dialog-close" type="button" data-resume-close aria-label="Close resume">×</button>
+      </div>
+      <iframe src="/Alberto_Mejia_Resume.pdf" title="Alberto Mejia resume"></iframe>
+      <div class="resume-dialog-foot"><a href="/Alberto_Mejia_Resume.pdf" target="_blank" rel="noopener noreferrer">Open resume in a new tab →</a><a href="/Alberto_Mejia_Resume.pdf" download>Download PDF ↓</a></div>
+    </dialog>
     <slot />
     <Footer />
     <script>
@@ -59,6 +67,15 @@ const pageTitle = title === 'Alberto Mejia' ? title : `${title} — Alberto Meji
           // Theme still changes for this page view when storage is unavailable.
         }
         syncThemeButton();
+      });
+
+      const resumeDialog = document.querySelector<HTMLDialogElement>('[data-resume-dialog]');
+      const resumeOpen = document.querySelector<HTMLButtonElement>('[data-resume-open]');
+      const resumeClose = document.querySelector<HTMLButtonElement>('[data-resume-close]');
+      resumeOpen?.addEventListener('click', () => resumeDialog?.showModal());
+      resumeClose?.addEventListener('click', () => resumeDialog?.close());
+      resumeDialog?.addEventListener('click', (event) => {
+        if (event.target === resumeDialog) resumeDialog.close();
       });
     </script>
   </body>
