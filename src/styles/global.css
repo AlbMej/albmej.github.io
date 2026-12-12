@@ -214,7 +214,7 @@ figcaption { margin-top: 12px; color: var(--muted); font: 12px/1.5 var(--sans); 
 .timeline-item, .project-item { padding: 23px 20px; margin: 14px 0; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
 .entry-heading h3 { margin: 0 0 4px; font: 400 23px/1.3 var(--serif); letter-spacing: -.025em; }
 .entry-heading h3:has(.entry-icon) { display: flex; align-items: center; gap: 11px; }
-.entry-icon { width: 29px; height: 29px; flex: 0 0 auto; object-fit: contain; border-radius: 5px; }
+.entry-icon { width: 44px; height: 44px; flex: 0 0 auto; object-fit: contain; border-radius: 5px; }
 .entry-subtitle { margin: 0; color: var(--body-muted); font-size: 15px; font-weight: 500; }
 .entry-date { display: inline-block; margin: 0; padding: 5px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--green-soft); color: var(--green); font-size: 11px; line-height: 1.5; white-space: nowrap; }
 .tech-stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; color: var(--green); font-size: 12px; line-height: 1.5; }
@@ -249,7 +249,7 @@ figcaption { margin-top: 12px; color: var(--muted); font: 12px/1.5 var(--sans); 
   .home-background { grid-template-columns: 1fr; gap: 25px; }
   .education-summary { padding: 23px 0 0; border-top: 1px solid var(--line); border-left: 0; }
   .timeline-item, .project-item { padding: 18px 15px; }
-  .entry-icon { width: 25px; height: 25px; }
+  .entry-icon { width: 36px; height: 36px; }
   .resume-dialog-foot { flex-wrap: wrap; }
   .footer-inner { padding: 18px 19px 24px; }
 }
