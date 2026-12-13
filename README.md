@@ -1,4 +1,4 @@
-# Alberto Mejia’s personal website
+# Alberto Mejia's personal website
 
 This repository builds a static Astro site for [www.albertomejia.com](https://www.albertomejia.com), including a research-writing section at `/safety/`.
 

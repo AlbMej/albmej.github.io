@@ -40,11 +40,14 @@ const pageTitle = title === 'Alberto Mejia' ? title : `${title} — Alberto Meji
     <Header />
     <dialog class="resume-dialog" data-resume-dialog aria-labelledby="resume-title">
       <div class="resume-dialog-head">
-        <div><p class="kicker">Curriculum vitae</p><h2 id="resume-title">Alberto Mejia</h2></div>
-        <button class="dialog-close" type="button" data-resume-close aria-label="Close resume">×</button>
+        <h2 id="resume-title">Resume</h2>
+        <div class="resume-dialog-actions">
+          <a href="/Alberto_Mejia_Resume.pdf" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+          <a href="/Alberto_Mejia_Resume.pdf" download>Download PDF</a>
+          <button class="dialog-close" type="button" data-resume-close aria-label="Close resume">×</button>
+        </div>
       </div>
-      <iframe src="/Alberto_Mejia_Resume.pdf" title="Alberto Mejia resume"></iframe>
-      <div class="resume-dialog-foot"><a href="/Alberto_Mejia_Resume.pdf" target="_blank" rel="noopener noreferrer">Open resume in a new tab →</a><a href="/Alberto_Mejia_Resume.pdf" download>Download PDF ↓</a></div>
+      <iframe src="/Alberto_Mejia_Resume.pdf#zoom=90&navpanes=0" title="Alberto Mejia resume"></iframe>
     </dialog>
     <slot />
     <Footer />

@@ -3,7 +3,6 @@ import Layout from '../layouts/Layout.astro';
 ---
 <Layout title="Education">
   <main class="wrap simple-page">
-    <p class="kicker">Education</p>
     <div class="education-heading">
       <h1>Education</h1>
       <button class="sports-toggle" type="button" aria-label="Sports logos" aria-pressed="false" aria-controls="education-timeline" title="Toggle sports logos" hidden>
@@ -25,7 +24,19 @@ import Layout from '../layouts/Layout.astro';
         <ul><li>Honors &amp; Awards: Cum Laude, Dean's List (Spring 2020), Western Digital STEM Scholarship</li><li>Relevant Coursework: Intro to AI, Machine Learning from Data, Algorithms, Database Systems, Computer Architecture, Making Games to Change the World, Art for Interactive Media, History &amp; Culture of Games, Practicum in Management, Gauge Theory-Higher Cognition</li></ul>
       </article>
       <article class="timeline-item">
-        <div class="entry-heading"><div><h3><span class="entry-icon school-logos"><img class="entry-icon academic-logo" src="/icons/uconn.svg" alt="" /><img class="entry-icon sports-logo" src="/icons/uconn-sports.svg" alt="" /></span>University of Connecticut, Coursework</h3><p class="entry-subtitle">Exploratory studies in Engineering</p></div><p class="entry-date">GPA: 3.35/4.0<br />Transferred Spring 2018</p></div>
+        <div class="entry-heading">
+          <div>
+            <h3><span class="entry-icon school-logos">
+              <img class="entry-icon academic-logo" src="/icons/uconn.svg" alt="" />
+              <span class="entry-icon sports-logo">
+                <img class="entry-icon uconn-light" src="/icons/uconn-sports.svg" alt="" />
+                <img class="entry-icon uconn-dark" src="/icons/uconn-sports-dark.svg" alt="" />
+              </span>
+            </span>University of Connecticut, Coursework</h3>
+            <p class="entry-subtitle">Exploratory studies in Engineering</p>
+          </div>
+          <p class="entry-date">GPA: 3.35/4.0<br />Transferred Spring 2018</p>
+        </div>
         <ul><li>Honors &amp; Awards: Dean's List (Fall 2017, Spring 2018)</li><li>Relevant Coursework: Calculus Series (I, II, III), Applied Linear Algebra, Statistical Methods, Discrete Systems, Data Structures and Object-Oriented Design, Principles of Programming in Scheme (LISP Dialect), Intro to Companion Animals</li></ul>
       </article>
     </section>
@@ -91,12 +102,18 @@ import Layout from '../layouts/Layout.astro';
   }
 
   .school-logos { display: grid; }
-  .school-logos img { grid-area: 1 / 1; }
+  .school-logos > .entry-icon { grid-area: 1 / 1; }
 
   .sports-logo,
   .show-sports .academic-logo { display: none; }
 
   .show-sports .sports-logo { display: block; }
+
+  .uconn-light,
+  :global([data-theme='dark']) .uconn-dark { display: block; }
+
+  .uconn-dark,
+  :global([data-theme='dark']) .uconn-light { display: none; }
 
   .puckman-logo { scale: 1.3; }
 

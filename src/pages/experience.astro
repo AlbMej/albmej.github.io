@@ -3,9 +3,40 @@ import Layout from '../layouts/Layout.astro';
 ---
 <Layout title="Experience">
   <main class="wrap simple-page">
-    <p class="kicker">Experience</p>
     <h1>Experience</h1>
     <section class="timeline" aria-label="Work experience">
+
+      <article class="timeline-item">
+        <div class="entry-heading">
+          <div>
+            <h3><img class="entry-icon mercor-logo" src="/icons/mercor.svg" alt="" />Mercor</h3>
+            <p class="entry-subtitle">AI Coding Agent Evaluator &amp; Task Designer • Contract</p>
+          </div>
+          <p class="entry-date"><time datetime="2026-09">09/2026</time> - Present<br />Remote, US</p>
+        </div>
+        <ul>
+          <li>Design agent evaluation coding tasks across backend, frontend, agent, and tooling domains: select repos, write prompts and goals, calibrate difficulty against a frontier agent, verify code changes, and validate on fresh runs.</li>
+          <li>Compare frontier coding agents per task on live codebases: logging behavioral failures (false success claims, hallucinated code, unverified fixes, etc.) with severity and transcript evidence, rating code quality and task success, and recording head-to-head performance.</li>
+          <li>Fact-check and critique frontier LLM answers to technical AI/ML prompts against a five axis rubric (correctness, completeness, reasoning, honesty, and calibration): flagging incorrect reasoning, fabricated claims, unsupported citations, etc.</li>
+        </ul>
+      </article>
+
+      <article class="timeline-item">
+        <div class="entry-heading">
+          <div>
+            <h3><img class="entry-icon" src="/icons/safety-harness.svg" alt="" />Safety Harness</h3>
+            <p class="entry-subtitle">Founder &amp; Research Engineer</p>
+          </div>
+          <p class="entry-date"><time datetime="2026-02">02/2026</time> - <time datetime="2026-08">08/2026</time><br />New York, NY</p>
+        </div>
+        <ul>
+          <li>Building an AI agent security testing platform focused on dangerous capability evaluations</li>
+          <li>Integrating multiple evaluation engines into one workflow to run adversarial tests and generate reproducible evidence</li>
+          <li>Designing reporting that maps findings to major frameworks</li>
+          <li>Developing both API-based and black-box web testing paths for real-world agent assessments, informed by 100+ customer-discovery conversations with developers</li>
+        </ul>
+      </article>
+
       <article class="timeline-item">
         <div class="entry-heading"><div><h3><img class="entry-icon" src="/icons/twitch.svg" alt="" />Twitch Interactive (Amazon)</h3><p class="entry-subtitle">Machine Learning Engineer • Monetization, Commerce Personalization Team</p></div><p class="entry-date">07/2022 - 06/2023<br />San Francisco, CA</p></div>
         <p class="tech-stack">Go, TypeScript, AWS (Lambda, Airflow/MWAA, CDK, etc.)</p>
@@ -46,6 +77,8 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <style>
+  .mercor-logo { scale: .88; }
+
   .entry-icon:is(.ibm-light, .ibm-dark) { width: 64px; }
 
   .ibm-dark,

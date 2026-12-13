@@ -15,9 +15,9 @@ import Figure from '../../components/Figure.astro';
 import HtmlEmbed from '../../components/HtmlEmbed.astro';
 import Callout from '../../components/Callout.astro';
 
-Suppose we give a model a set of tasks and use its answers to estimate how it will behave after deployment. That estimate is only useful if the model’s behavior during the test tells us something about its behavior later.
+Suppose we give a model a set of tasks and use its answers to estimate how it will behave after deployment. That estimate is only useful if the model's behavior during the test tells us something about its behavior later.
 
-One complication: the model may be able to infer that it is being tested. Here’s a deliberately simplified picture of the problem.
+One complication: the model may be able to infer that it is being tested. Here's a deliberately simplified picture of the problem.
 
 <figure class="figure">
   <svg viewBox="0 0 680 245" role="img" aria-labelledby="diagram-title diagram-desc" xmlns="http://www.w3.org/2000/svg">
@@ -50,6 +50,6 @@ The score is an observation, not the property we ultimately care about. We want 
 
 <Figure src="failure-modes.png" alt="Placeholder chart illustrating an evaluation failure mode" caption="Figure 2. Placeholder PNG for a post-specific artifact; replace it with a real image when ready." />
 
-<HtmlEmbed src="trace-viewer.html" title="Example trace viewer" caption="A small isolated HTML artifact embedded from this post’s public directory." height={300} />
+<HtmlEmbed src="trace-viewer.html" title="Example trace viewer" caption="A small isolated HTML artifact embedded from this post's public directory." height={300} />
 
-This is a toy example, not a claim that current models have any particular capability. I’m using it to make the reasoning concrete and to identify what I’d want to investigate next.
+This is a toy example, not a claim that current models have any particular capability. I'm using it to make the reasoning concrete and to identify what I'd want to investigate next.

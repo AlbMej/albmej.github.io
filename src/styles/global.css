@@ -141,7 +141,7 @@ figcaption { margin-top: 12px; color: var(--muted); font: 12px/1.5 var(--sans); 
 .prose th, .prose td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
 
 .simple-page { padding: 60px 0 80px; }
-.simple-page h1 { margin-bottom: 22px; }
+.simple-page > h1 { margin-bottom: 27px; }
 .simple-page h2 { margin: 32px 0 12px; font: 400 27px/1.3 var(--serif); }
 .simple-page h3 { margin: 0 0 5px; font: 400 20px/1.35 var(--serif); }
 .simple-page p, .simple-page li { color: var(--body-muted); }
@@ -177,7 +177,8 @@ figcaption { margin-top: 12px; color: var(--muted); font: 12px/1.5 var(--sans); 
 .button-link:hover { color: var(--paper); opacity: .85; }
 .text-link, .section-link { color: var(--green); font-size: 13px; font-weight: 600; text-decoration: none; }
 .home-links { display: flex; flex-wrap: wrap; gap: 19px; margin-top: 28px; color: var(--muted); font-size: 12px; }
-.home-links a { text-decoration: none; }
+.home-links a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.home-links img { object-fit: contain; }
 .home-section { padding: 36px 0; border-bottom: 1px solid var(--line); }
 .home-section .section-heading { margin-bottom: 20px; }
 .home-section .section-heading h2, .home-background h2 { margin: 0; font: 400 27px/1.3 var(--serif); letter-spacing: -.03em; }
@@ -199,16 +200,15 @@ figcaption { margin-top: 12px; color: var(--muted); font: 12px/1.5 var(--sans); 
 /* Resume preview */
 .cv-link { padding: 6px 10px; border: 1px solid var(--line); border-radius: 5px; background: transparent; color: var(--green); cursor: pointer; font-size: 12px; font-weight: 650; }
 .cv-link:hover { border-color: var(--green); }
-.resume-dialog { width: min(900px, calc(100% - 32px)); max-width: 900px; height: min(88dvh, 960px); max-height: 88dvh; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 22px 80px #0005; }
+.resume-dialog { width: min(900px, calc(100% - 16px)); max-width: none; height: min(96dvh, 1040px); max-height: 96dvh; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 22px 80px #0005; }
+.resume-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .resume-dialog::backdrop { background: #1119; backdrop-filter: blur(3px); }
-.resume-dialog-head, .resume-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 13px 18px; }
-.resume-dialog-head { border-bottom: 1px solid var(--line); }
-.resume-dialog-head .kicker { margin-bottom: 1px; font-size: 9px; }
-.resume-dialog-head h2 { margin: 0; font: 400 20px/1.25 var(--serif); }
-.dialog-close { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; font-size: 22px; line-height: 1; }
-.resume-dialog iframe { display: block; width: 100%; height: calc(100% - 116px); border: 0; background: #f4f4f4; }
-.resume-dialog-foot { border-top: 1px solid var(--line); font-size: 12px; }
-.resume-dialog-foot a { color: var(--green); }
+.resume-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px clamp(8px, 2vw, 16px); border-bottom: 1px solid var(--line); }
+.resume-dialog-head h2 { margin: 0; font: 400 18px/1.25 var(--serif); }
+.resume-dialog-actions { display: flex; align-items: center; gap: clamp(8px, 2vw, 16px); font-size: 12px; }
+.resume-dialog-actions a { color: var(--green); }
+.dialog-close { flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; font-size: 22px; line-height: 1; }
+.resume-dialog iframe { display: block; width: 100%; height: 100%; border: 0; background: #f4f4f4; }
 
 /* Work and education entries */
 .timeline-item, .project-item { padding: 23px 20px; margin: 14px 0; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
@@ -220,7 +220,6 @@ figcaption { margin-top: 12px; color: var(--muted); font: 12px/1.5 var(--sans); 
 .tech-stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; color: var(--green); font-size: 12px; line-height: 1.5; }
 .timeline-item ul, .project-item ul { margin: 14px 0 0; padding-left: 19px; color: var(--body-muted); font-size: 13px; }
 .timeline-item li, .project-item li { margin: 5px 0; }
-.simple-page > .kicker + h1 { margin-bottom: 27px; }
 
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
 .footer-inner { max-width: 850px; min-height: 64px; margin: 0 auto; padding: 18px 24px 24px; display: flex; justify-content: space-between; gap: 16px; }
@@ -250,7 +249,6 @@ figcaption { margin-top: 12px; color: var(--muted); font: 12px/1.5 var(--sans); 
   .education-summary { padding: 23px 0 0; border-top: 1px solid var(--line); border-left: 0; }
   .timeline-item, .project-item { padding: 18px 15px; }
   .entry-icon { width: 36px; height: 36px; }
-  .resume-dialog-foot { flex-wrap: wrap; }
   .footer-inner { padding: 18px 19px 24px; }
 }
 @media (max-width: 420px) {
