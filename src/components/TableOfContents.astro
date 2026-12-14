@@ -1,0 +1,43 @@
+---
+interface TocLink {
+  slug: string;
+  text: string;
+}
+
+interface TocSection extends TocLink {
+  children: TocLink[];
+}
+
+interface Props {
+  sections: TocSection[];
+}
+
+const { sections } = Astro.props;
+---
+
+<nav class="toc-nav" aria-label="Table of contents">
+  <ol class="toc-list">
+    {sections.map((section) => (
+      <li>
+        <a class="toc-link" href={`#${section.slug}`} data-toc-link>
+          {section.text}
+        </a>
+        {section.children.length > 0 && (
+          <ol class="toc-sublist">
+            {section.children.map((child) => (
+              <li>
+                <a
+                  class="toc-link toc-link-nested"
+                  href={`#${child.slug}`}
+                  data-toc-link
+                >
+                  {child.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

@@ -1,0 +1,231 @@
+---
+import Layout from "./Layout.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+
+type TocLink = { slug: string; text: string };
+type TocSection = TocLink & { children: TocLink[] };
+
+interface Props {
+    title: string;
+    kicker: string;
+    date: Date;
+    readingTime: string;
+    tags: string[];
+    summary: string;
+    lede?: string;
+    headings: { depth: number; slug: string; text: string }[];
+}
+
+const { title, kicker, date, readingTime, tags, summary, lede, headings } =
+    Astro.props;
+const tocSections: TocSection[] = [];
+for (const heading of headings) {
+    if (heading.depth === 2) {
+        tocSections.push({
+            slug: heading.slug,
+            text: heading.text,
+            children: [],
+        });
+    } else if (heading.depth === 3 && tocSections.length > 0) {
+        tocSections[tocSections.length - 1].children.push({
+            slug: heading.slug,
+            text: heading.text,
+        });
+    }
+}
+const tocEntryCount = tocSections.reduce(
+    (count, section) => count + 1 + section.children.length,
+    0,
+);
+const hasTableOfContents = tocEntryCount >= 4;
+const formattedDate = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+}).format(date);
+const tagMeta = tags.length > 0 ? `${tags.join(" · ")} · ` : "";
+---
+
+<Layout title={title} description={summary}>
+    <main
+        class:list={[
+            "wrap",
+            "article-wrap",
+            hasTableOfContents && "article-wrap--with-toc",
+        ]}
+    >
+        <div
+            class:list={[
+                "article-grid",
+                hasTableOfContents && "article-grid--with-toc",
+            ]}
+        >
+            <a class="back" href="/safety/">
+                ← All writing
+            </a>
+            {hasTableOfContents && (
+                <aside class="article-toc-desktop">
+                    <p class="toc-eyebrow">On this page</p>
+                    <TableOfContents sections={tocSections} />
+                </aside>
+            )}
+            <article>
+                <header class="article-head">
+                    <p class="kicker">{kicker}</p>
+                    <h1>{title}</h1>
+                    {lede && <p class="article-lede">{lede}</p>}
+                    <p class="byline">
+                        Alberto Mejia <span aria-hidden="true">·</span>{" "}
+                        {formattedDate} <span aria-hidden="true">·</span>{" "}
+                        {tagMeta}
+                        {readingTime}
+                    </p>
+                </header>
+                {hasTableOfContents && (
+                    <details class="article-toc-mobile">
+                        <summary>On this page</summary>
+                        <TableOfContents sections={tocSections} />
+                    </details>
+                )}
+                <slot name="article-tools" />
+                <div class="prose">
+                    <slot />
+                </div>
+            </article>
+        </div>
+    </main>
+    <script>
+        const tocLinks = [
+            ...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"),
+        ];
+        const tocHeadings = [
+            ...document.querySelectorAll<HTMLElement>(
+                ".prose h2[id], .prose h3[id]",
+            ),
+        ];
+
+        if (tocLinks.length > 0 && tocHeadings.length > 0) {
+            let activeId: string | null = null;
+            const setActive = (id: string) => {
+                if (id === activeId) return;
+                activeId = id;
+
+                for (const link of tocLinks) {
+                    if (link.hash === `#${id}`) {
+                        link.setAttribute("aria-current", "location");
+                    } else {
+                        link.removeAttribute("aria-current");
+                    }
+                }
+            };
+
+            const getAnchorId = () => {
+                try {
+                    const id = decodeURIComponent(
+                        window.location.hash.slice(1),
+                    );
+                    return tocHeadings.some((heading) => heading.id === id)
+                        ? id
+                        : null;
+                } catch {
+                    return null;
+                }
+            };
+            let anchorTargetId = getAnchorId();
+
+            const updateActive = () => {
+                // Keep the selected link active during smooth scrolling and
+                // when the browser stops short of the heading at the page end.
+                if (anchorTargetId) {
+                    setActive(anchorTargetId);
+                    return;
+                }
+
+                const atBottom =
+                    window.scrollY > 0 &&
+                    window.innerHeight + window.scrollY >=
+                        document.documentElement.scrollHeight - 2;
+                if (atBottom) {
+                    setActive(tocHeadings[tocHeadings.length - 1].id);
+                    return;
+                }
+
+                let activeHeading = tocHeadings[0];
+                for (const heading of tocHeadings) {
+                    if (heading.getBoundingClientRect().top > 96) break;
+                    activeHeading = heading;
+                }
+                setActive(activeHeading.id);
+            };
+
+            let updateFrame = 0;
+            const scheduleUpdate = () => {
+                if (updateFrame) return;
+                updateFrame = window.requestAnimationFrame(() => {
+                    updateFrame = 0;
+                    updateActive();
+                });
+            };
+
+            const clearAnchorTarget = () => {
+                if (!anchorTargetId) return;
+                anchorTargetId = null;
+                scheduleUpdate();
+            };
+            const activateAnchorTarget = (link: HTMLAnchorElement) => {
+                anchorTargetId = decodeURIComponent(link.hash.slice(1));
+                setActive(anchorTargetId);
+            };
+
+            for (const link of tocLinks) {
+                link.addEventListener("click", (event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    activateAnchorTarget(link);
+                });
+            }
+            setActive(anchorTargetId ?? tocHeadings[0].id);
+            window.addEventListener("scroll", scheduleUpdate, {
+                passive: true,
+            });
+            window.addEventListener("resize", scheduleUpdate);
+            window.addEventListener("hashchange", () => {
+                anchorTargetId = getAnchorId();
+                scheduleUpdate();
+            });
+            window.addEventListener("wheel", clearAnchorTarget, {
+                passive: true,
+            });
+            window.addEventListener("touchmove", clearAnchorTarget, {
+                passive: true,
+            });
+            window.addEventListener("pointerdown", (event) => {
+                if (event.target === document.documentElement) clearAnchorTarget();
+            });
+            window.addEventListener("keydown", (event) => {
+                if (event.defaultPrevented) return;
+                const target = event.target;
+                if (
+                    target instanceof HTMLElement &&
+                    (target.isContentEditable ||
+                        target.closest("input, select, textarea") ||
+                        (event.key === " " && target.closest("button, summary")))
+                ) return;
+                if (
+                    [
+                        "ArrowDown",
+                        "ArrowUp",
+                        "PageDown",
+                        "PageUp",
+                        "Home",
+                        "End",
+                        " ",
+                    ].includes(event.key)
+                ) {
+                    clearAnchorTarget();
+                }
+            });
+            scheduleUpdate();
+        }
+    </script>
+</Layout>

@@ -1,0 +1,348 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import { postSlug, readingTime, sortSafetyPosts } from "../../lib/safety";
+
+const visiblePosts = (await getCollection("safety")).filter(
+    (post) => import.meta.env.DEV || !post.data.draft,
+);
+const featuredPosts = sortSafetyPosts(visiblePosts.filter((post) => post.data.featured), "oldest");
+const posts = sortSafetyPosts(visiblePosts);
+const categoryLabels = {
+    Experiment: "Experiments",
+    "Research note": "Notes",
+    Essay: "Essays",
+    Reading: "Reading",
+    Replication: "Replications",
+    Tutorial: "Tutorials",
+} satisfies Record<CollectionEntry<"safety">["data"]["kicker"], string>;
+const categories = Object.entries(categoryLabels).filter(([category]) =>
+    posts.some((post) => post.data.kicker === category),
+);
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+});
+---
+
+<Layout title="AI safety" description="Experiments, notes, & open questions.">
+    <main class="wrap home-wrap safety-index">
+        <section class="intro">
+            <h1>AI Safety notes.</h1>
+            <p class="intro-copy">
+                Experiments and notes on monitoring and evaluating AI agents.
+            </p>
+        </section>
+        {featuredPosts.length > 0 && (
+            <section
+                class="content featured-content"
+                aria-label="Featured posts"
+            >
+                {featuredPosts.map((post) => (
+                    <article class="featured-post">
+                        <p class="kicker">{post.data.kicker}</p>
+                        <h2>{post.data.title}</h2>
+                        <p class="featured-summary">{post.data.summary}</p>
+                        <p class="featured-meta">
+                            <time datetime={post.data.date.toISOString()}>
+                                {dateFormatter.format(post.data.date)}
+                            </time>
+                            <span aria-hidden="true">·</span>
+                            <span>{readingTime(post)}</span>
+                            {post.data.draft && <span class="tag">Draft</span>}
+                        </p>
+                        <a
+                            class="featured-link"
+                            href={`/safety/${postSlug(post)}/`}
+                            aria-label={`Read ${post.data.title}`}
+                        >
+                            Read the post <span aria-hidden="true">→</span>
+                        </a>
+                    </article>
+                ))}
+            </section>
+        )}
+        <section class="content" aria-labelledby="recent-heading">
+            <div class="section-heading">
+                <h2 id="recent-heading">Recent writing</h2>
+                {posts.length >= 2 && (
+                    <button
+                        type="button"
+                        class="sort-toggle"
+                        data-safety-sort-toggle
+                        aria-pressed="false"
+                        aria-label="Currently sorted newest first"
+                        hidden
+                    >
+                        Newest first ↓
+                    </button>
+                )}
+            </div>
+            {categories.length > 1 && (
+                <div class="category-filters" role="group" aria-label="Filter recent writing" data-safety-filters hidden>
+                    <button type="button" data-category="" aria-pressed="true">All</button>
+                    {categories.map(([category, label]) => (
+                        <button type="button" data-category={category} aria-pressed="false">{label}</button>
+                    ))}
+                </div>
+            )}
+            <p class="filter-status" role="status" data-safety-filter-status></p>
+            {posts.length > 0 ? (
+                <div class="post-list" data-safety-post-list>
+                    {posts.map((post) => (
+                        <article
+                            class="post"
+                            data-date={post.data.date.toISOString()}
+                            data-kicker={post.data.kicker}
+                        >
+                            <time
+                                class="date"
+                                datetime={post.data.date.toISOString()}
+                            >
+                                {dateFormatter.format(post.data.date)}
+                            </time>
+                            <div>
+                                <p class="kicker post-category">
+                                    {post.data.kicker}
+                                    {post.data.featured && (
+                                        <span class="tag featured-badge">
+                                            <span aria-hidden="true">★</span> Featured
+                                        </span>
+                                    )}
+                                </p>
+                                <h3>
+                                    <a href={`/safety/${postSlug(post)}/`}>
+                                        {post.data.title}
+                                    </a>
+                                </h3>
+                                <p class="post-summary">{post.data.summary}</p>
+                                <p class="post-meta">
+                                    {post.data.tags.length > 0 && (
+                                        <span>
+                                            {post.data.tags.join(" · ")}
+                                        </span>
+                                    )}
+                                    {post.data.tags.length > 0 && (
+                                        <span aria-hidden="true">·</span>
+                                    )}
+                                    <span>{readingTime(post)}</span>
+                                    {post.data.draft && (
+                                        <span class="tag">Draft</span>
+                                    )}
+                                </p>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            ) : (
+                <p class="empty-state">No posts yet.</p>
+            )}
+        </section>
+    </main>
+    <script>
+        const filters = document.querySelector<HTMLElement>("[data-safety-filters]");
+        const filterStatus = document.querySelector<HTMLElement>("[data-safety-filter-status]");
+        if (filters && filterStatus) {
+            const options = filters.querySelectorAll<HTMLButtonElement>("[data-category]");
+            const posts = document.querySelectorAll<HTMLElement>("[data-safety-post-list] > [data-kicker]");
+
+            for (const option of options) {
+                option.addEventListener("click", () => {
+                    const category = option.dataset.category;
+                    for (const filter of options) {
+                        filter.setAttribute("aria-pressed", String(option === filter));
+                    }
+                    let visibleCount = 0;
+                    for (const post of posts) {
+                        post.hidden = Boolean(category && post.dataset.kicker !== category);
+                        if (!post.hidden) visibleCount++;
+                    }
+                    filterStatus.textContent = `${visibleCount} ${visibleCount === 1 ? "post" : "posts"}`;
+                });
+            }
+            filters.hidden = false;
+        }
+    </script>
+    <script is:inline>
+        (() => {
+            const list = document.querySelector("[data-safety-post-list]");
+            const button = document.querySelector("[data-safety-sort-toggle]");
+            if (!list || !button) return;
+
+            let order = "newest";
+            try {
+                order =
+                    localStorage.getItem("safety-sort") === "oldest"
+                        ? "oldest"
+                        : "newest";
+            } catch {
+                // Keep the server-rendered newest-first order when storage is unavailable.
+            }
+
+            const applyOrder = () => {
+                const rows = [...list.querySelectorAll(":scope > [data-date]")];
+                rows.sort((a, b) => {
+                    const dateOrder = a.dataset.date.localeCompare(
+                        b.dataset.date,
+                    );
+                    return order === "oldest" ? dateOrder : -dateOrder;
+                });
+                rows.forEach((row) => list.append(row));
+                button.textContent =
+                    order === "oldest" ? "Oldest first ↑" : "Newest first ↓";
+                button.setAttribute("aria-pressed", String(order === "oldest"));
+                button.setAttribute(
+                    "aria-label",
+                    `Currently sorted ${order} first`,
+                );
+            };
+
+            applyOrder();
+            button.hidden = list.children.length < 2;
+            button.addEventListener("click", () => {
+                order = order === "newest" ? "oldest" : "newest";
+                applyOrder();
+                try {
+                    localStorage.setItem("safety-sort", order);
+                } catch {
+                    // The selected order still applies for this page view.
+                }
+            });
+        })();
+    </script>
+</Layout>
+
+<style>
+    .safety-index {
+        padding-top: clamp(24px, 3vw, 36px);
+    }
+
+    .safety-index .intro {
+        padding-bottom: 18px;
+    }
+
+    .safety-index .content {
+        padding-top: 18px;
+    }
+
+    .safety-index .section-heading {
+        margin-bottom: 10px;
+    }
+
+    .featured-post {
+        text-align: center;
+        padding: clamp(16px, 2vw, 24px) clamp(16px, 4vw, 34px);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--green-soft);
+    }
+
+    .featured-post + .featured-post {
+        margin-top: 12px;
+    }
+
+    .featured-post > .kicker {
+        margin-bottom: 8px;
+    }
+
+    .featured-post h2 {
+        max-width: 640px;
+        margin: 0 auto 8px;
+        font: 400 clamp(24px, 4vw, 34px)/1.15 var(--serif);
+        letter-spacing: -.035em;
+        text-wrap: balance;
+    }
+
+    .featured-summary {
+        max-width: 64ch;
+        margin: 0 auto 8px;
+        color: var(--body-muted);
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .featured-meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 10px;
+        color: var(--body-muted);
+        font-size: 12px;
+    }
+
+    .featured-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 13px;
+        border: 1px solid var(--green);
+        border-radius: 5px;
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .featured-link:hover {
+        background: var(--surface);
+    }
+
+    .post-category {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .featured-badge {
+        letter-spacing: normal;
+        text-transform: none;
+    }
+
+    .category-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+    }
+
+    .category-filters button {
+        padding: 4px 11px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--body-muted);
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    .category-filters button:hover,
+    .category-filters button[aria-pressed="true"] {
+        border-color: var(--line);
+        background: var(--green-soft);
+        color: var(--green);
+    }
+
+    .category-filters button:focus-visible,
+    .featured-link:focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 3px;
+    }
+
+    .filter-status {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    [hidden] {
+        display: none;
+    }
+</style>

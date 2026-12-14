@@ -1,0 +1,26 @@
+---
+interface Props {
+  src: string;
+  title: string;
+  caption?: string;
+  height?: number;
+}
+
+const { src, title, caption, height = 400 } = Astro.props;
+const route = Astro.url.pathname.replace(/\/+$/, '');
+const resolvedSrc = /^(?:\/|https?:\/\/)/i.test(src)
+  ? src
+  : `${route}/${src.replace(/^\.\//, '')}`;
+---
+<figure class="demo-frame">
+  <iframe
+    src={resolvedSrc}
+    title={title}
+    sandbox="allow-scripts"
+    loading="lazy"
+    height={height}
+    referrerpolicy="no-referrer"
+  ></iframe>
+  {caption && <figcaption>{caption}</figcaption>}
+  <a class="open-demo" href={resolvedSrc} target="_blank" rel="noopener noreferrer">Open full page ↗</a>
+</figure>

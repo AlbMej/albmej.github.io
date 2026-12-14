@@ -1,0 +1,85 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Alberto Mejia',
+  description = 'Notes, projects, and work by Alberto Mejia.',
+} = Astro.props;
+const pageTitle = title === 'Alberto Mejia' ? title : `${title} — Alberto Mejia`;
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f4" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="AI safety notes by Alberto Mejia" href="/safety/rss.xml" />
+    <title>{pageTitle}</title>
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('alberto-theme');
+          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = saved || (systemDark ? 'dark' : 'light');
+        } catch {
+          document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <Header />
+    <dialog class="resume-dialog" data-resume-dialog aria-labelledby="resume-title">
+      <div class="resume-dialog-head">
+        <h2 id="resume-title">Resume</h2>
+        <div class="resume-dialog-actions">
+          <a href="/Alberto_Mejia_Resume.pdf" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+          <a href="/Alberto_Mejia_Resume.pdf" download>Download PDF</a>
+          <button class="dialog-close" type="button" data-resume-close aria-label="Close resume">×</button>
+        </div>
+      </div>
+      <iframe src="/Alberto_Mejia_Resume.pdf#zoom=90&navpanes=0" title="Alberto Mejia resume"></iframe>
+    </dialog>
+    <slot />
+    <Footer />
+    <script>
+      const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const syncThemeButton = () => {
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        themeButton?.setAttribute('aria-pressed', String(isDark));
+        themeButton?.setAttribute('aria-label', 'Switch color theme');
+        if (themeButton) themeButton.textContent = isDark ? '☀ Light mode' : '☾ Dark mode';
+      };
+
+      syncThemeButton();
+      themeButton?.addEventListener('click', () => {
+        const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = nextTheme;
+        try {
+          localStorage.setItem('alberto-theme', nextTheme);
+        } catch {
+          // Theme still changes for this page view when storage is unavailable.
+        }
+        syncThemeButton();
+      });
+
+      const resumeDialog = document.querySelector<HTMLDialogElement>('[data-resume-dialog]');
+      const resumeOpen = document.querySelector<HTMLButtonElement>('[data-resume-open]');
+      const resumeClose = document.querySelector<HTMLButtonElement>('[data-resume-close]');
+      resumeOpen?.addEventListener('click', () => resumeDialog?.showModal());
+      resumeClose?.addEventListener('click', () => resumeDialog?.close());
+      resumeDialog?.addEventListener('click', (event) => {
+        if (event.target === resumeDialog) resumeDialog.close();
+      });
+    </script>
+  </body>
+</html>

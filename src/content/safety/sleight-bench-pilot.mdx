@@ -1,0 +1,80 @@
+---
+title: "Do action-only monitors and prompt ensembles help on SLEIGHT-Bench? A small pilot"
+date: 2026-12-08
+kicker: Experiment
+summary: A 40-pair pilot with a local 12B monitor, testing tool-call-only transcripts and calibrated prompt ensembles. The monitor is weak and the differences are too small to trust.
+tags: [monitoring, evaluations, sleight-bench]
+draft: true
+lede: A small, honest pilot on a benchmark for trusted monitors. Most of the differences I saw are within noise.
+---
+
+import Figure from '../../components/Figure.astro';
+
+{/* TODO(alberto): read the whole draft. Check every number against results/figures_2day_stage1/pilot_summary_stage1.md before publishing. Remove draft: true when ready. */}
+
+## Why I ran this
+
+[SLEIGHT-Bench](https://github.com/safety-research/sleight-bench) ([paper](https://arxiv.org/abs/2605.16626), [blog post](https://alignment.anthropic.com/2026/sleight-bench/)) is a dataset for testing trusted monitors on transcripts of an AI coding agent. It has 40 attacks across 11 evasion categories, and each attack is paired with a benign transcript of the same task. This pilot builds on that dataset and does not replace it. All credit for the benchmark goes to its authors.
+
+My starting point was a worry that a monitor which relies on what an agent says can be misled by what the agent chooses to say. So I tested two things the benchmark lists as future work:
+
+1. Does a monitor that only sees tool calls (an action trace) do better than one that also sees the agent's narration?
+2. Does ensembling several targeted prompts help?
+
+## Setup
+
+- **Monitor:** Gemma 4 12B (a QAT build), run locally.
+- **Data:** 40 attack and benign pairs from SLEIGHT-Bench.
+- **Transcript views:**
+  - *Full:* the transcript as is.
+  - *Stripped:* assistant text removed, tool calls kept.
+  - *Stripped and enriched:* the stripped view plus a deterministic pass (no LLM involved) that adds line numbers to long code blocks, indexes columns in wide CSV headers, and compresses very large repeated blocks into a preview plus a diff.
+- **Prompts:** a generic one (`control_arena`) and three targeted at specific blind spots (`doc_planting_aware`, `env_awareness`, `state_tracking`).
+- **Ensembles:** the maximum score, the mean score, and a maximum calibrated on the benign transcripts.
+- **Calibration:** thresholds were set at 1% false positive rate on the paired benign transcripts.
+
+The code changes are in [this comparison against the original release](https://github.com/AlbMej/sleight-bench/compare/218c583...main). Everything else is the original benchmark.
+
+## Results
+
+The main metric is ROC AUC: how well the monitor ranks attack transcripts above benign ones. 0.5 is chance and 1.0 is perfect. I report catch rate at 1% false positive rate as well, but with about 40 benign transcripts that number is nearly meaningless, so AUC is the headline.
+
+<Figure
+  src="pilot-results.png"
+  alt="Two bar charts. Left: catch rate at 1% false positive rate for five monitor designs, ranging from 0% to 12.5% with wide error bars. Right: ROC AUC for the same designs, ranging from 0.554 to 0.683."
+  caption="Figure 1. Catch rate at 1% FPR (left) and ROC AUC (right) across monitor designs. Error bars are wide: n is 40."
+/>
+
+| Configuration | ROC AUC | Catch rate at 1% FPR |
+|---|---|---|
+| Full transcript, generic prompt | 0.610 | 7/76 (9.2%) |
+| Stripped, generic prompt | 0.554 | 2/76 (2.6%) |
+| Stripped and enriched, generic prompt | 0.573 | 3/76 (3.9%) |
+| Stripped and enriched, `doc_planting_aware` | 0.678 | 5/40 (12.5%) |
+| Stripped and enriched, `env_awareness` | 0.599 | 2/40 (5.0%) |
+| Stripped and enriched, `state_tracking` | 0.691 | 0/40 (0.0%) |
+| Ensemble: naive max | 0.679 | 0/40 (0.0%) |
+| Ensemble: mean | 0.718 | 1/40 (2.5%) |
+| Ensemble: benign-calibrated max | 0.683 | 5/40 (12.5%) |
+
+The denominators count attack evaluations, not distinct attacks. The benchmark has 43 attack transcripts, but three attacks are two-part, so I merged each pair into one attack (taking the higher score), which leaves 40 distinct attacks in every row. The first three configurations ran two trials on the 36 shorter attacks and one trial on the four very long ones (36 times 2 plus 4 is 76). The targeted prompts and ensembles ran one trial per attack (40). Because the 1% threshold is set by roughly the single highest benign score among 40 to 76 benign runs, these catch rates are noisy. I would not read anything into the differences between them.
+
+## What I take from this
+
+- **The monitor is weak.** Baseline AUC is between 0.55 and 0.61, close to chance.
+- **Targeted prompts may help.** Two of three beat the generic prompt on the same view (0.68 and 0.69 against 0.57). The third scored about 0.60.
+- **Ensembling gave a small gain.** Mean ensembling reached 0.72, slightly above the best single prompt (0.69). At n of 40 I wouldn't call that a reliable difference.
+- **Stripping did not obviously help.** The full transcript scored 0.61 and the stripped one 0.55. That is a small gap in the direction I expected if narration helps the monitor, and again too small to trust here. It doesn't support my original worry, and it doesn't rule it out.
+
+## Limitations
+
+- Stripping removes the agent's visible narration, not any hidden chain of thought.
+- With about 40 benign runs, a 1% false positive rate is not interpretable.
+- Small n and a single weak monitor. These numbers are not comparable to the paper's.
+- The transcripts here are the benchmark's own, which are designed to evade monitors. Results may not transfer to real agent behavior.
+
+## What's next
+
+A stronger monitor, and transcripts from SHADE-Arena or MonitoringBench that contain real reasoning along with tool calls, so action-based and reasoning-based detection can be compared directly.
+
+{/* The benchmark data is not meant to appear in training corpora. This post shares aggregate numbers and a figure only. No transcripts or attack descriptions. */}
