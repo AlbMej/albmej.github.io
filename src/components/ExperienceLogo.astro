@@ -1,0 +1,206 @@
+---
+interface Props {
+  brand: 'Twitch' | 'IBM' | 'Citi' | 'Safety Harness';
+}
+
+const { brand } = Astro.props;
+---
+
+<button class:list={['entry-icon', 'logo-button', brand === 'IBM' && 'ibm-logo-button']} type="button" aria-label={`Animate ${brand} logo`} data-logo-animation>
+  {brand === 'Twitch' && (
+    <svg viewBox="0 0 2400 2800" aria-hidden="true">
+      <use href="/icons/twitch.svg#glitch-face" />
+      <use href="/icons/twitch.svg#glitch-outline" />
+      <use class="twitch-eyes" href="/icons/twitch.svg#glitch-eyes" />
+    </svg>
+  )}
+  {brand === 'IBM' && ['light', 'dark'].map((theme) => (
+    <svg class={`ibm-${theme}`} viewBox="89 89 1487 428" aria-hidden="true">
+      <use href={`/icons/ibm-${theme}.svg#rebus-brow`} />
+      <use class="ibm-eye" href={`/icons/ibm-${theme}.svg#rebus-eye`} />
+      <use class="ibm-bee" href={`/icons/ibm-${theme}.svg#rebus-bee`} />
+      <use class="ibm-m" href={`/icons/ibm-${theme}.svg#rebus-m`} />
+    </svg>
+  ))}
+  {brand === 'Citi' && (
+    <svg viewBox="0 0 56 33" aria-hidden="true">
+      <g class="citi-rain">
+        <path class="citi-drops" d="M6 0 4 5 M16 4 14 9 M26 0 24 5 M47 2 45 7 M55 6 53 11 M9 15 7 20 M1 23 -1 28 M16 24 14 29 M49 20 47 25 M55 26 53 31" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" />
+      </g>
+      <g class="citi-umbrella">
+        <path d="M37 13v13a4 4 0 0 0 8 0" fill="none" stroke="#255be3" stroke-width="2.6" stroke-linecap="round" />
+        <path class="citi-canopy" d="M17 15C20 8 27 4 37 4s15 4 18 11c-3-2-6-2-9 0-4-2-8-2-12 0-5-2-11-2-17 0Z" fill="#ff3c28" />
+      </g>
+      <use class="citi-letters" href="/icons/citi.svg#citi-letters" />
+      <use class="citi-t" href="/icons/citi.svg#citi-t" />
+      <use class="citi-arc" href="/icons/citi.svg#citi-arc" />
+    </svg>
+  )}
+  {brand === 'Safety Harness' && (
+    <svg viewBox="0 0 200 252" aria-hidden="true">
+      <defs>
+        <mask id="safety-harness-shield-mask" maskUnits="userSpaceOnUse" x="-150" y="-145" width="500" height="535">
+          <rect x="-150" y="-145" width="500" height="535" fill="white" />
+          <path class="harness-shield" d="M100 6L196 62V118C196 172 150 214 100 246C50 214 4 172 4 118V62Z" fill="black" />
+        </mask>
+      </defs>
+      <g class="harness-scene">
+        <g mask="url(#safety-harness-shield-mask)">
+          <path class="harness-slash" d="M269 29C206-34 94-19 48 66C10 136 24 211 66 257" pathLength="100" fill="none" stroke="#ff6b00" stroke-width="9" stroke-linecap="round" />
+          <g transform="translate(100 126)">
+            <image class="harness-sword" href="/icons/safety-harness-sword.svg" x="-45" y="-155" width="90" height="215" />
+          </g>
+        </g>
+        <image class="harness-shield" href="/icons/safety-harness.svg" width="200" height="252" />
+      </g>
+    </svg>
+  )}
+</button>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-logo-animation]')) {
+    button.addEventListener('click', () => {
+      button.classList.remove('is-playing');
+      // Resolve the reset before replaying the CSS animations.
+      void button.offsetWidth;
+      button.classList.add('is-playing');
+    });
+  }
+</script>
+
+<style>
+  .logo-button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .logo-button:hover { outline: 1px solid var(--line); }
+
+  .logo-button:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  .logo-button svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .entry-icon.ibm-logo-button { width: 64px; }
+
+  .logo-button .ibm-dark,
+  :global([data-theme='dark']) .logo-button .ibm-light { display: none; }
+
+  :global([data-theme='dark']) .logo-button .ibm-dark { display: block; }
+
+  .citi-rain, .citi-umbrella { opacity: 0; }
+  .citi-rain { color: var(--muted); }
+  .citi-canopy { transform-box: fill-box; transform-origin: center bottom; }
+  .harness-sword, .harness-slash { opacity: 0; }
+  .harness-scene, .harness-shield { transform-origin: 100px 126px; }
+  .harness-sword { transform-origin: 0 0; }
+  .harness-slash { stroke-dasharray: 100; stroke-dashoffset: 100; }
+
+  @media (max-width: 620px) {
+    .entry-icon.ibm-logo-button { width: 52px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .twitch-eyes, .ibm-eye, .ibm-bee { transform-box: fill-box; transform-origin: center; }
+    .is-playing .twitch-eyes { animation: twitch-flutter 400ms ease-in-out; }
+    .is-playing .ibm-eye { animation: ibm-blink 2.5s ease-in-out; }
+    .is-playing .ibm-bee { animation: ibm-flight 2.5s ease-in-out; }
+    .is-playing .ibm-m { animation: ibm-stripes 2.5s ease-in-out; }
+    .is-playing .citi-rain { animation: citi-rain 2.2s ease-in-out; }
+    .is-playing .citi-drops { animation: citi-fall 280ms linear 7; }
+    .is-playing .citi-umbrella { animation: citi-umbrella 2.2s ease-in-out; }
+    .is-playing .citi-canopy { animation: citi-canopy 2.2s ease-in-out; }
+    .is-playing .citi-t, .is-playing .citi-arc { animation: citi-reveal 2.2s ease-in-out; }
+    .is-playing .citi-letters { animation: citi-reveal 2.2s 100ms ease-in-out; }
+    .is-playing .harness-scene { animation: harness-pullback 1.85s ease-in-out; }
+    .is-playing .harness-shield { animation: harness-equip-shield 1.85s ease-in-out; }
+    .is-playing .harness-sword { animation: harness-draw 1.85s ease-in-out; }
+    .is-playing .harness-slash { animation: harness-sweep 1.85s ease-out; }
+
+    @keyframes twitch-flutter {
+      0%, 40%, 84%, 100% { transform: scaleY(1); }
+      17%, 22%, 57%, 62% { transform: scaleY(.08); }
+    }
+
+    @keyframes ibm-blink {
+      0%, 34%, 48%, 59%, 69%, 100% { transform: scaleY(1); }
+      40%, 42%, 64% { transform: scaleY(.06); }
+    }
+
+    @keyframes ibm-flight {
+      0%, 6%, 95%, 100% { opacity: 1; transform: translate(0, 0); }
+      16% { opacity: 1; transform: translate(-230px, -390px) rotate(-35deg); }
+      26%, 73% { opacity: 0; transform: translate(-350px, -640px) rotate(-45deg); }
+      74% { opacity: 0; transform: translate(510px, 640px) rotate(-35deg); animation-timing-function: linear; }
+      81% { opacity: 1; transform: translate(295px, 365px) rotate(-42deg); animation-timing-function: linear; }
+      87% { opacity: 1; transform: translate(83px, 127px) rotate(-36deg); animation-timing-function: ease-out; }
+      92% { opacity: 1; transform: translate(12px, 30px) rotate(-17deg); animation-timing-function: ease-out; }
+    }
+
+    @keyframes ibm-stripes {
+      0%, 24%, 75%, 100% { opacity: 1; clip-path: inset(0); }
+      37%, 51% { opacity: 0; clip-path: inset(0); }
+      52% { opacity: 1; clip-path: inset(0 0 100%); }
+    }
+
+    @keyframes citi-rain {
+      0%, 12%, 88%, 100% { opacity: 0; }
+      27%, 68% { opacity: .65; }
+    }
+
+    @keyframes citi-fall {
+      from { transform: translate(1px, -5px); }
+      to { transform: translate(-1px, 5px); }
+    }
+
+    @keyframes citi-umbrella {
+      0%, 16% { opacity: 0; transform: translate(6px, -20px) rotate(12deg); }
+      25% { opacity: 1; }
+      39%, 67% { opacity: 1; transform: translate(0, 0) rotate(0); }
+      80%, 100% { opacity: 0; transform: translateY(-3px); }
+    }
+
+    @keyframes citi-canopy {
+      0%, 32% { transform: scale(.08, 1.2); }
+      44% { transform: scale(1.06, 1); }
+      51%, 68% { transform: scale(1); }
+      80%, 100% { transform: scale(.94, .48); }
+    }
+
+    @keyframes citi-reveal {
+      0%, 100% { opacity: 1; transform: translateY(0); }
+      14%, 71% { opacity: 0; transform: translateY(2px); }
+      90% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes harness-pullback {
+      0%, 8%, 100% { transform: scale(1); }
+      34%, 78% { transform: scale(.65); }
+    }
+
+    @keyframes harness-equip-shield {
+      0%, 8%, 100% { transform: translate(0, 0) scale(1); }
+      36%, 75% { transform: translate(-63px, 18px) scale(.82); }
+    }
+
+    @keyframes harness-draw {
+      0%, 96%, 100% { opacity: 0; transform: translate(0, 30px) rotate(0); }
+      12% { opacity: 1; transform: translate(0, 30px) rotate(0); }
+      41%, 50% { opacity: 1; transform: translate(95px, 35px) rotate(28deg); }
+      65%, 72% { opacity: 1; transform: translate(73px, 57px) rotate(-124deg); }
+      88% { opacity: 0; transform: translate(0, 30px) rotate(-124deg) scale(.45); }
+    }
+
+    @keyframes harness-sweep {
+      0%, 50% { opacity: 0; stroke-dashoffset: 100; }
+      55% { opacity: .85; }
+      66% { opacity: .8; stroke-dashoffset: 0; }
+      79%, 100% { opacity: 0; stroke-dashoffset: 0; }
+    }
+  }
+</style>
